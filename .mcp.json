@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "verifik": {
+      "command": "npx",
+      "args": ["-y", "@verifik/mcp"],
+      "env": {
+        "VERIFIK_API_TOKEN": "${user_config.api_token}"
+      }
+    }
+  }
+}

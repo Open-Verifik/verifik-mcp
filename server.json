@@ -1,0 +1,58 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "co.verifik/mcp",
+  "title": "Verifik",
+  "description": "Latin American identity, vehicle, business, and background checks.",
+  "websiteUrl": "https://verifik.co",
+  "repository": {
+    "url": "https://github.com/Open-Verifik/verifik-mcp",
+    "source": "github"
+  },
+  "version": "0.1.5",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@verifik/mcp",
+      "version": "0.1.5",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "VERIFIK_API_TOKEN",
+          "description": "API token from Smart-Agent, Settings, API Tokens.",
+          "isRequired": true,
+          "isSecret": true,
+          "format": "string"
+        },
+        {
+          "name": "VERIFIK_MCP_READ_ONLY",
+          "description": "Set to true to list and allow only read-only tools.",
+          "isRequired": false,
+          "format": "string"
+        },
+        {
+          "name": "VERIFIK_MCP_COUNTRY",
+          "description": "Comma-separated country filter. Catalog names or ISO codes.",
+          "isRequired": false,
+          "format": "string"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.verifik.co/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer token from Smart-Agent, Settings, API Tokens. Send the value as Bearer <token>.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

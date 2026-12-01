@@ -1,0 +1,53 @@
+# Claude Code
+
+Hosted Streamable HTTP. Use this when the machine can reach `https://mcp.verifik.co`.
+
+Until OAuth exists, the hosted URL needs an `Authorization: Bearer` header on every request. There is no browser sign-in.
+
+```bash
+claude mcp add --transport http verifik https://mcp.verifik.co/mcp \
+  --header "Authorization: Bearer $VERIFIK_API_TOKEN"
+```
+
+Restart the session, then ask Claude to call `verifik_list_catalog`.
+
+A missing or rejected token returns HTTP 401 from `https://mcp.verifik.co/mcp`. `/healthz` does not need a token.
+
+## Install as a Claude Code plugin
+
+From a shell, with this repository as the marketplace:
+
+```bash
+claude plugin marketplace add Open-Verifik/verifik-mcp
+claude plugin install verifik@verifik
+```
+
+Claude Code prompts for the API token and stores it as a secret. The plugin runs `npx -y @verifik/mcp` with that token in `VERIFIK_API_TOKEN`. The skill in `skills/verifik/SKILL.md` is included.
+
+## Local stdio
+
+Use this when you want the server on your own machine. Optional filters apply to that process. The process connects immediately and loads the catalog in the background.
+
+```bash
+claude mcp add verifik \
+  --env VERIFIK_API_TOKEN=YOUR_API_TOKEN \
+  -- npx -y @verifik/mcp
+```
+
+```bash
+claude mcp add verifik \
+  --env VERIFIK_API_TOKEN=YOUR_API_TOKEN \
+  --env VERIFIK_MCP_COUNTRY=CO,world \
+  --env VERIFIK_MCP_READ_ONLY=true \
+  -- npx -y @verifik/mcp
+```
+
+On Windows, if `npx` is not found as the command, use the `cmd /c` form:
+
+```bash
+claude mcp add verifik \
+  --env VERIFIK_API_TOKEN=YOUR_API_TOKEN \
+  -- cmd /c npx -y @verifik/mcp
+```
+
+Create the token in [Smart-Agent](https://ai.verifik.co) → Settings → API Tokens. Running the HTTP process yourself is described in [hosted.md](../hosted.md). Field formats are in [field-formats.md](../field-formats.md).

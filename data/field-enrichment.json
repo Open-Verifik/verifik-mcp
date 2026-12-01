@@ -1,0 +1,565 @@
+{
+	"defaultFields": {
+		"documentType": {
+			"description": "Government-issued document type code for this country."
+		},
+		"documentNumber": {
+			"description": "Document number. Dots, dashes, and spaces are accepted and ignored for length checks."
+		},
+		"dateOfBirth": {
+			"description": "Date of birth.",
+			"format": "DD/MM/YYYY",
+			"pattern": "^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}$",
+			"example": "01/01/1990"
+		},
+		"date": {
+			"description": "Issue or expedition date of the document.",
+			"format": "DD/MM/YYYY",
+			"pattern": "^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}$",
+			"example": "05/05/2000"
+		},
+		"fecha": {
+			"description": "Date in day/month/year order.",
+			"format": "DD/MM/YYYY",
+			"pattern": "^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}$",
+			"example": "04/04/1990"
+		},
+		"expeditionDate": {
+			"description": "Document issue date.",
+			"format": "DD/MM/YYYY",
+			"pattern": "^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}$",
+			"example": "01/01/2024"
+		},
+		"expirationDate": {
+			"description": "Document expiration date.",
+			"format": "DD/MM/YYYY",
+			"pattern": "^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/[0-9]{4}$",
+			"example": "01/01/2030"
+		},
+		"plate": {
+			"description": "Vehicle license plate without spaces or special characters."
+		},
+		"card": {
+			"description": "License or card number."
+		},
+		"serial": {
+			"description": "Registry serial number printed on the civil record."
+		},
+		"primerNombre": {
+			"description": "First given name as registered."
+		},
+		"segundoNombre": {
+			"description": "Second given name (optional)."
+		},
+		"primerApellido": {
+			"description": "First surname as registered."
+		},
+		"segundoApellido": {
+			"description": "Second surname (optional)."
+		},
+		"sexo": {
+			"description": "Sex as registered: MASCULINO, FEMENINO, M, or F."
+		},
+		"fullName": {
+			"description": "Full name to search."
+		},
+		"primerApellido_driver": {
+			"field": "primerApellido",
+			"description": "Driver's first surname as registered in RUNT."
+		},
+		"citizenIdentifier": {
+			"description": "Citizen identifier from the back of the INE credential."
+		},
+		"emissionNumber": {
+			"description": "Emission number printed on the INE credential."
+		},
+		"model": {
+			"description": "INE card model (C, D, E, F, G, or H) to select the correct field combination."
+		},
+		"image": {
+			"description": "Face or document photo as a base64-encoded JPEG/PNG string (with or without a data:image/...;base64, prefix) or a public https:// image URL.",
+			"imageInput": true
+		},
+		"os": {
+			"description": "Client operating system.",
+			"enum": ["ANDROID", "IOS", "DESKTOP"]
+		},
+		"search_mode": {
+			"description": "Face search accuracy mode.",
+			"enum": ["FAST", "ACCURATE"]
+		},
+		"collection_id": {
+			"description": "Face collection ID that scopes search to your enrolled persons. Required for face detect and 1:N search tools."
+		},
+		"liveness_min_score": {
+			"description": "Minimum liveness score threshold (0.5–1.0)."
+		},
+		"min_score": {
+			"description": "Minimum face match score threshold (0.2–1.0 depending on endpoint)."
+		},
+		"max_results": {
+			"description": "Maximum number of search results to return."
+		}
+	},
+	"hiddenFields": ["force"],
+	"toolNameOverrides": {
+		"document-liveness": "document_liveness",
+		"co_bogota_taxi_driver_card": "colombia_bogota_taxi_driver_card",
+		"co_bogota_taxi_plate": "colombia_bogota_taxi_plate",
+		"costarica_api_identity_lookup": "costa_rica_api_identity_lookup",
+		"costarica_api_voting_location": "costa_rica_api_voting_location"
+	},
+	"requestOverrides": {
+		"document-liveness": {
+			"method": "POST",
+			"url": "v2/document-liveness"
+		}
+	},
+	"parameterAliases": {
+		"world_api_dea": { "expirationDate": "expeditionDate" },
+		"world_api_fbi": { "expirationDate": "expeditionDate" },
+		"world_api_interpol": { "expirationDate": "expeditionDate" },
+		"world_api_europol": { "expirationDate": "expeditionDate" }
+	},
+	"features": {
+		"bolivia_api_identity_lookup": {
+			"fields": {
+				"documentType": { "description": "Bolivian identity document type. Use CI." },
+				"documentNumber": { "description": "Bolivian cédula de identidad number." }
+			}
+		},
+		"bolivia_api_vehicle_soat": {
+			"fields": {
+				"plate": { "description": "Bolivian vehicle license plate without spaces." }
+			}
+		},
+		"bolivia_api_voting_location": {
+			"fields": {
+				"documentNumber": { "description": "Bolivian identity document number without expedition code." }
+			}
+		},
+		"brasil_api_criminal_history": {
+			"fields": {
+				"documentType": { "description": "Brazilian document type. Use CPF." },
+				"documentNumber": { "description": "CPF number (11 digits)." }
+			}
+		},
+		"brasil_api_identity_lookup": {
+			"fields": {
+				"documentType": { "description": "Brazilian document type. Use CPF." },
+				"documentNumber": {
+					"description": "CPF number (11 digits). Formatted values such as 123.456.789-09 are accepted.",
+					"minLength": 11,
+					"maxLength": 11
+				}
+			}
+		},
+		"chile_api_identity_lookup": {
+			"fields": {
+				"documentType": { "description": "Chilean document type. Use RUN." },
+				"documentNumber": { "description": "Chilean RUN/RUT number." }
+			}
+		},
+		"co_bogota_taxi_driver_card": {
+			"fields": {
+				"card": {
+					"description": "Bogotá taxi driver card number (5–15 characters).",
+					"minLength": 5,
+					"maxLength": 15,
+					"example": "1234567"
+				}
+			}
+		},
+		"co_bogota_taxi_plate": {
+			"fields": {
+				"plate": {
+					"description": "Bogotá taxi plate (exactly 6 characters).",
+					"minLength": 6,
+					"maxLength": 6,
+					"example": "ABC123"
+				}
+			}
+		},
+		"colombia_api_driver": {
+			"fields": {
+				"documentType": {
+					"description": "Document type accepted by RUNT: CC, CE, PA, PPT, or NIT."
+				},
+				"documentNumber": { "description": "Colombian document number." }
+			}
+		},
+		"colombia_api_driver_basic": {
+			"fields": {
+				"documentType": {
+					"description": "Document type accepted by RUNT: CC, CE, PA, or PPT."
+				},
+				"documentNumber": { "description": "Colombian document number." },
+				"primerApellido": { "description": "Driver's first surname as registered in RUNT." }
+			}
+		},
+		"colombia_api_identity_lookup": {
+			"fields": {
+				"documentType": {
+					"description": "Colombian document type: CC, CE, PPT, NIT, or PEP."
+				},
+				"documentNumber": {
+					"description": "Colombian national ID number (5–10 digits for CC).",
+					"minLength": 5,
+					"maxLength": 10
+				}
+			}
+		},
+		"colombia_api_identity_lookup_by_name": {
+			"fields": {
+				"fecha": { "description": "Date of birth.", "format": "DD/MM/YYYY" },
+				"sexo": { "description": "Sex as registered: MASCULINO, FEMENINO, M, or F." }
+			}
+		},
+		"colombia_api_identity_lookup_extra": {
+			"fields": {
+				"documentType": { "description": "Colombian national ID type. Use CC." },
+				"date": { "description": "CC issue date.", "format": "DD/MM/YYYY" }
+			}
+		},
+		"colombia_api_identity_lookup_premium": {
+			"fields": {
+				"documentNumber": {
+					"description": "Colombian CC number (5–10 digits). Issue date is resolved automatically.",
+					"minLength": 5,
+					"maxLength": 10
+				}
+			}
+		},
+		"colombia_api_identity_lookup_procuraduria": {
+			"fields": {
+				"documentType": { "description": "Document type supported by Procuraduría." },
+				"documentNumber": { "description": "Document number without spaces or periods." }
+			}
+		},
+		"colombia_api_identity_lookup_registraduria": {
+			"fields": {
+				"documentType": { "description": "Document type. Use CC." },
+				"documentNumber": { "description": "Colombian cédula number." }
+			}
+		},
+		"colombia_api_identity_lookup_vigencia": {
+			"fields": {
+				"documentNumber": {
+					"description": "Colombian CC number (5–10 digits).",
+					"minLength": 5,
+					"maxLength": 10
+				}
+			}
+		},
+		"colombia_api_identity_pep_foreigner_id": {
+			"fields": {
+				"documentNumber": { "description": "PEP permit number." },
+				"expeditionDate": { "description": "PEP issue date.", "format": "DD/MM/YYYY" }
+			}
+		},
+		"colombia_api_identity_ppt_foreigner_id": {
+			"fields": {
+				"documentNumber": { "description": "PPT permit number." },
+				"expeditionDate": {
+					"description": "PPT issue date (must be on or after 01/03/2021 and before today).",
+					"format": "DD/MM/YYYY"
+				}
+			}
+		},
+		"colombia_api_judicial_processes": {
+			"fields": {
+				"documentType": { "description": "Document type: CC or NIT." },
+				"documentNumber": { "description": "Document number." }
+			}
+		},
+		"colombia_api_military_situation": {
+			"fields": {
+				"documentType": { "description": "Colombian document type. Use CC." },
+				"documentNumber": { "description": "Colombian CC number." }
+			}
+		},
+		"colombia_api_registraduria_serial": {
+			"fields": {
+				"serial": {
+					"description": "Civil registry serial printed on the registro civil (4–10 characters).",
+					"minLength": 4,
+					"maxLength": 10
+				}
+			}
+		},
+		"colombia_api_rui": {
+			"fields": {
+				"documentType": {
+					"description": "Document type: CC, CE, TI, PPT, PEP, or RC."
+				},
+				"documentNumber": {
+					"description": "Document number (5–15 characters).",
+					"minLength": 5,
+					"maxLength": 15
+				}
+			}
+		},
+		"colombia_api_runt_owners": {
+			"fields": {
+				"plate": {
+					"description": "Colombian license plate (5–9 characters).",
+					"minLength": 5,
+					"maxLength": 9
+				}
+			}
+		},
+		"colombia_api_runt_vehicle_by_plate_only": {
+			"fields": {
+				"plate": {
+					"description": "Colombian license plate (5–9 characters).",
+					"minLength": 5,
+					"maxLength": 9
+				}
+			}
+		},
+		"colombia_api_vehicle": {
+			"fields": {
+				"documentType": {
+					"description": "Owner document type: CC, TI, CE, PA, or RC."
+				},
+				"documentNumber": { "description": "Owner document number." },
+				"plate": { "description": "Vehicle license plate." }
+			}
+		},
+		"costa_rica_api_traffic_infractions": {
+			"fields": {
+				"plate": {
+					"description": "Costa Rican license plate (3–12 characters).",
+					"minLength": 3,
+					"maxLength": 12
+				}
+			}
+		},
+		"costarica_api_identity_lookup": {
+			"fields": {
+				"documentType": { "description": "Costa Rican document type. Use CCCR." },
+				"documentNumber": { "description": "Costa Rican identity document number." }
+			}
+		},
+		"costarica_api_voting_location": {
+			"fields": {
+				"documentNumber": {
+					"description": "Costa Rican identity document number (9–13 digits).",
+					"minLength": 9,
+					"maxLength": 13
+				}
+			}
+		},
+		"document-liveness": {
+			"validation": "document_liveness",
+			"fields": {
+				"image": {
+					"description": "Document photo as a base64-encoded JPEG/PNG string (with or without a data:image/...;base64, prefix), or a public https:// image URL. Required.",
+					"type": "string",
+					"imageInput": true
+				},
+				"validateScreenReplay": {
+					"description": "Run screen-replay detection. At least one validation flag must be true.",
+					"type": "boolean",
+					"default": false
+				},
+				"validatePrintedCopy": {
+					"description": "Run printed-copy detection.",
+					"type": "boolean",
+					"default": false
+				},
+				"validatePortraitSubstitution": {
+					"description": "Run portrait-substitution detection.",
+					"type": "boolean",
+					"default": false
+				},
+				"validateDigitalManipulation": {
+					"description": "Run digital-manipulation detection.",
+					"type": "boolean",
+					"default": false
+				},
+				"saveImage": {
+					"description": "When true, store the submitted image and return a URL.",
+					"type": "boolean",
+					"default": false
+				},
+				"documentValidationId": {
+					"description": "Optional link to an existing document-validation record.",
+					"type": "string"
+				}
+			}
+		},
+		"ecuador_api_identity_lookup": {
+			"fields": {
+				"documentNumber": { "description": "Ecuadorian cédula number." }
+			}
+		},
+		"honduras_api_identity_lookup": {
+			"fields": {
+				"documentType": { "description": "Honduran document type. Use DNIHN." },
+				"documentNumber": { "description": "Honduran identity document number." }
+			}
+		},
+		"honduras_api_voting_location": {
+			"fields": {
+				"documentNumber": {
+					"description": "Honduran identity document number (13 digits).",
+					"minLength": 13,
+					"maxLength": 13
+				}
+			}
+		},
+		"mexico_api_ine_validate": {
+			"fields": {
+				"documentType": { "description": "Mexican voter ID type. Use INE." },
+				"documentNumber": {
+					"description": "Primary INE identifier: CIC (9 digits), OCR (13 digits), or clave de elector (18 characters).",
+					"minLength": 9,
+					"maxLength": 18
+				},
+				"citizenIdentifier": {
+					"description": "Citizen identifier from the back of the credential. Required for models E, F, G, and H with CIC."
+				},
+				"emissionNumber": {
+					"description": "Emission number. Required for model C with OCR or clave de elector."
+				},
+				"model": {
+					"description": "Optional INE card model hint: C, D, E, F, G, or H."
+				}
+			}
+		},
+		"mexico_identity_lookup": {
+			"fields": {
+				"documentType": { "description": "Mexican document type. Use CURP." },
+				"documentNumber": { "description": "CURP code (18 characters)." }
+			}
+		},
+		"paraguay_api_identity_lookup": {
+			"fields": {
+				"documentNumber": { "description": "Paraguayan cédula de identidad (CIC) number." }
+			}
+		},
+		"peru_api_vehicle": {
+			"fields": {
+				"plate": { "description": "Peruvian vehicle license plate." }
+			}
+		},
+		"peru_api_vehicle_soat": {
+			"fields": {
+				"plate": { "description": "Peruvian vehicle license plate." }
+			}
+		},
+		"peru_identity_extra_lookup_v3": {
+			"fields": {
+				"documentType": { "description": "Peruvian document type. Use DNI." },
+				"documentNumber": { "description": "Peruvian DNI number (8 digits)." }
+			}
+		},
+		"peru_identity_lookup_v3": {
+			"fields": {
+				"documentType": { "description": "Peruvian document type. Use DNI." },
+				"documentNumber": { "description": "Peruvian DNI number (8 digits)." }
+			}
+		},
+		"spain_api_identity_lookup": {
+			"fields": {
+				"documentType": { "description": "Spanish document type: NIE or DNIES." },
+				"expirationDate": { "description": "Document expiration date.", "format": "DD/MM/YYYY" },
+				"documentNumber": { "description": "NIE or DNIES number." }
+			}
+		},
+		"face_recognition_liveness": {
+			"validation": "image_input",
+			"fields": {
+				"image": { "imageInput": true },
+				"os": { "enum": ["ANDROID", "IOS", "DESKTOP"] },
+				"collection_id": {}
+			}
+		},
+		"face_recognition_liveness_score": {
+			"validation": "image_input",
+			"fields": {
+				"image": { "imageInput": true },
+				"os": { "enum": ["ANDROID", "IOS", "DESKTOP"] },
+				"collection_id": {}
+			}
+		},
+		"face_recognition_search_active_user": {
+			"validation": "image_input",
+			"requiredFields": ["collection_id", "image"],
+			"descriptionNote": "Requires collection_id to scope 1:N search to your collection. Matched-person details are omitted from responses when collection_id is not provided.",
+			"fields": {
+				"image": { "imageInput": true },
+				"os": { "enum": ["ANDROID", "IOS", "DESKTOP"] },
+				"search_mode": { "enum": ["FAST", "ACCURATE"] },
+				"min_score": {},
+				"collection_id": {}
+			}
+		},
+		"face_recognition_search_live_face": {
+			"validation": "image_input",
+			"requiredFields": ["collection_id", "image"],
+			"descriptionNote": "Requires collection_id to scope 1:N search to your collection. Matched-person details are omitted from responses when collection_id is not provided.",
+			"fields": {
+				"image": { "imageInput": true },
+				"os": { "enum": ["ANDROID", "IOS", "DESKTOP"] },
+				"search_mode": { "enum": ["FAST", "ACCURATE"] },
+				"liveness_min_score": {},
+				"min_score": {},
+				"collection_id": {}
+			}
+		},
+		"face_recognition_detect": {
+			"validation": "image_input",
+			"requiredFields": ["collection_id", "image"],
+			"descriptionNote": "Requires collection_id to scope face detect/search to your collection. Matched-person details are omitted from responses when collection_id is not provided.",
+			"fields": {
+				"image": { "imageInput": true },
+				"search_mode": { "enum": ["FAST", "ACCURATE"] },
+				"min_score": {},
+				"max_results": {},
+				"collection_id": {}
+			}
+		},
+		"face_recognition_detect_face": {
+			"validation": "image_input",
+			"requiredFields": ["image"],
+			"descriptionNote": "Matched-person details are omitted from responses because this tool does not accept collection_id.",
+			"fields": {
+				"image": { "imageInput": true }
+			}
+		},
+		"ocr_scan_gpt": {
+			"validation": "image_input",
+			"requiredFields": ["documentType", "image"],
+			"fields": {
+				"documentType": {
+					"description": "Document type code for the GPT OCR template. Common values: CC, CC_BACK, CCVE, DNI, DNIES, PA, RUT, ENSAPA, RIFVE, TLCC, TLCC_FULL. Use an exact code supported by your template — invalid codes may fail."
+				},
+				"country": {
+					"description": "Optional ISO country code to select the document template."
+				},
+				"image": { "imageInput": true }
+			}
+		},
+		"ocr_scan_studio": {
+			"validation": "image_input",
+			"requiredFields": ["documentType", "image"],
+			"fields": {
+				"documentType": {
+					"description": "Document type code for Studio OCR.",
+					"enum": ["CC", "RUT", "PA", "ENSAPA", "DNI", "CCVE", "RIFVE", "TLCC", "TLCC_FULL"]
+				},
+				"country": {
+					"description": "Optional ISO country code."
+				},
+				"image": { "imageInput": true }
+			}
+		},
+		"world_api_dea": { "validation": "criminal_search" },
+		"world_api_fbi": { "validation": "criminal_search" },
+		"world_api_interpol": { "validation": "criminal_search" },
+		"world_api_europol": { "validation": "criminal_search" },
+		"colombia_api_registraduria_matrimonio": { "validation": "matrimonio_search" }
+	}
+}

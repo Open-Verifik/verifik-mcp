@@ -1,0 +1,70 @@
+{
+	"name": "@verifik/mcp",
+	"version": "0.1.5",
+	"description": "Use Verifik identity verification, document checks, and background-screening APIs from Cursor, Claude Desktop, or any MCP client — across Latin America and worldwide.",
+	"main": "server.js",
+	"bin": {
+		"verifik-mcp": "server.js"
+	},
+	"files": [
+		"server.js",
+		"http.js",
+		"lib/",
+		"data/",
+		"docs/",
+		"skills/",
+		"server.json",
+		"README.md",
+		"SECURITY.md",
+		"CONTRIBUTING.md",
+		"LICENSE"
+	],
+	"scripts": {
+		"start": "node server.js",
+		"start:http": "node http.js",
+		"test": "node --test tests/*.test.js",
+		"test:sandbox": "node --test tests/*.test.js",
+		"generate:endpoints-doc": "node scripts/generate-endpoints-doc.mjs"
+	},
+	"engines": {
+		"node": ">=18"
+	},
+	"keywords": [
+		"mcp",
+		"model-context-protocol",
+		"verifik",
+		"smartcheck",
+		"identity-verification",
+		"kyc",
+		"kyb",
+		"aml",
+		"background-check",
+		"database-screening",
+		"latin-america",
+		"colombia",
+		"mexico",
+		"peru",
+		"chile",
+		"brazil",
+		"cursor",
+		"claude"
+	],
+	"author": "Open-Verifik",
+	"license": "MIT",
+	"mcpName": "co.verifik/mcp",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Open-Verifik/verifik-mcp.git"
+	},
+	"homepage": "https://github.com/Open-Verifik/verifik-mcp#readme",
+	"bugs": {
+		"url": "https://github.com/Open-Verifik/verifik-mcp/issues"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"dependencies": {
+		"@modelcontextprotocol/sdk": "^1.31.0",
+		"zod": "^3.23.0"
+	}
+}

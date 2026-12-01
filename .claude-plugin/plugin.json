@@ -1,0 +1,23 @@
+{
+  "name": "verifik",
+  "displayName": "Verifik",
+  "version": "0.1.5",
+  "description": "Identity, vehicle, business, and background checks across Latin America and worldwide.",
+  "author": {
+    "name": "Open-Verifik",
+    "url": "https://verifik.co"
+  },
+  "homepage": "https://docs.verifik.co",
+  "repository": "https://github.com/Open-Verifik/verifik-mcp",
+  "license": "MIT",
+  "keywords": ["verifik", "identity", "kyc", "latin-america"],
+  "userConfig": {
+    "api_token": {
+      "type": "string",
+      "title": "Verifik API token",
+      "description": "Token from Smart-Agent, Settings, API Tokens. Stored as a secret and passed to the server as VERIFIK_API_TOKEN.",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}

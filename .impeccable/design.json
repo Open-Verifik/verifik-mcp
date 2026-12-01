@@ -1,0 +1,548 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T22:14:40.582Z",
+  "title": "Design System: Verifik MCP",
+  "extensions": {
+    "colorMeta": {
+      "obsidian": {
+        "role": "neutral",
+        "displayName": "Obsidian",
+        "canonical": "#050505",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.4% 0.000 0.0)",
+          "oklch(37.9% 0.000 0.0)",
+          "oklch(49.3% 0.000 0.0)",
+          "oklch(60.7% 0.000 0.0)",
+          "oklch(72.1% 0.000 0.0)",
+          "oklch(83.6% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "drawer": {
+        "role": "neutral",
+        "displayName": "Drawer Black",
+        "canonical": "#0b0b0d",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.4% 0.000 0.0)",
+          "oklch(37.9% 0.000 0.0)",
+          "oklch(49.3% 0.000 0.0)",
+          "oklch(60.7% 0.000 0.0)",
+          "oklch(72.1% 0.000 0.0)",
+          "oklch(83.6% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "frost": {
+        "role": "neutral",
+        "displayName": "Frost",
+        "canonical": "rgba(5, 5, 5, 0.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.4% 0.000 0.0)",
+          "oklch(37.9% 0.000 0.0)",
+          "oklch(49.3% 0.000 0.0)",
+          "oklch(60.7% 0.000 0.0)",
+          "oklch(72.1% 0.000 0.0)",
+          "oklch(83.6% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Instrument Ink",
+        "canonical": "#f4f5f7",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.4% 0.000 0.0)",
+          "oklch(37.9% 0.000 0.0)",
+          "oklch(49.3% 0.000 0.0)",
+          "oklch(60.7% 0.000 0.0)",
+          "oklch(72.1% 0.000 0.0)",
+          "oklch(83.6% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.4% 0.000 0.0)",
+          "oklch(37.9% 0.000 0.0)",
+          "oklch(49.3% 0.000 0.0)",
+          "oklch(60.7% 0.000 0.0)",
+          "oklch(72.1% 0.000 0.0)",
+          "oklch(83.6% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "mist": {
+        "role": "neutral",
+        "displayName": "Mist",
+        "canonical": "#f4f5ff",
+        "tonalRamp": [
+          "oklch(15.0% 0.013 281.6)",
+          "oklch(26.4% 0.013 281.6)",
+          "oklch(37.9% 0.013 281.6)",
+          "oklch(49.3% 0.013 281.6)",
+          "oklch(60.7% 0.013 281.6)",
+          "oklch(72.1% 0.013 281.6)",
+          "oklch(83.6% 0.013 281.6)",
+          "oklch(95.0% 0.013 281.6)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#c8c8d2",
+        "tonalRamp": [
+          "oklch(15.0% 0.014 286.1)",
+          "oklch(26.4% 0.014 286.1)",
+          "oklch(37.9% 0.014 286.1)",
+          "oklch(49.3% 0.014 286.1)",
+          "oklch(60.7% 0.014 286.1)",
+          "oklch(72.1% 0.014 286.1)",
+          "oklch(83.6% 0.014 286.1)",
+          "oklch(95.0% 0.014 286.1)"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint",
+        "canonical": "#a3a3b0",
+        "tonalRamp": [
+          "oklch(15.0% 0.019 285.9)",
+          "oklch(26.4% 0.019 285.9)",
+          "oklch(37.9% 0.019 285.9)",
+          "oklch(49.3% 0.019 285.9)",
+          "oklch(60.7% 0.019 285.9)",
+          "oklch(72.1% 0.019 285.9)",
+          "oklch(83.6% 0.019 285.9)",
+          "oklch(95.0% 0.019 285.9)"
+        ]
+      },
+      "nav-ink": {
+        "role": "neutral",
+        "displayName": "Nav Ink",
+        "canonical": "#d5d5de",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 286.1)",
+          "oklch(26.4% 0.012 286.1)",
+          "oklch(37.9% 0.012 286.1)",
+          "oklch(49.3% 0.012 286.1)",
+          "oklch(60.7% 0.012 286.1)",
+          "oklch(72.1% 0.012 286.1)",
+          "oklch(83.6% 0.012 286.1)",
+          "oklch(95.0% 0.012 286.1)"
+        ]
+      },
+      "display-fade": {
+        "role": "neutral",
+        "displayName": "Display Fade",
+        "canonical": "#71717a",
+        "tonalRamp": [
+          "oklch(15.0% 0.014 285.9)",
+          "oklch(26.4% 0.014 285.9)",
+          "oklch(37.9% 0.014 285.9)",
+          "oklch(49.3% 0.014 285.9)",
+          "oklch(60.7% 0.014 285.9)",
+          "oklch(72.1% 0.014 285.9)",
+          "oklch(83.6% 0.014 285.9)",
+          "oklch(95.0% 0.014 285.9)"
+        ]
+      },
+      "on-pill": {
+        "role": "neutral",
+        "displayName": "On Pill",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.4% 0.000 0.0)",
+          "oklch(37.9% 0.000 0.0)",
+          "oklch(49.3% 0.000 0.0)",
+          "oklch(60.7% 0.000 0.0)",
+          "oklch(72.1% 0.000 0.0)",
+          "oklch(83.6% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "glass": {
+        "role": "neutral",
+        "displayName": "Glass",
+        "canonical": "rgba(255, 255, 255, 0.03)",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.4% 0.000 0.0)",
+          "oklch(37.9% 0.000 0.0)",
+          "oklch(49.3% 0.000 0.0)",
+          "oklch(60.7% 0.000 0.0)",
+          "oklch(72.1% 0.000 0.0)",
+          "oklch(83.6% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "rgba(255, 255, 255, 0.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.4% 0.000 0.0)",
+          "oklch(37.9% 0.000 0.0)",
+          "oklch(49.3% 0.000 0.0)",
+          "oklch(60.7% 0.000 0.0)",
+          "oklch(72.1% 0.000 0.0)",
+          "oklch(83.6% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "line-soft": {
+        "role": "neutral",
+        "displayName": "Line Soft",
+        "canonical": "rgba(255, 255, 255, 0.08)",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.4% 0.000 0.0)",
+          "oklch(37.9% 0.000 0.0)",
+          "oklch(49.3% 0.000 0.0)",
+          "oklch(60.7% 0.000 0.0)",
+          "oklch(72.1% 0.000 0.0)",
+          "oklch(83.6% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "line-hair": {
+        "role": "neutral",
+        "displayName": "Line Hair",
+        "canonical": "rgba(255, 255, 255, 0.06)",
+        "tonalRamp": [
+          "oklch(15.0% 0.000 0.0)",
+          "oklch(26.4% 0.000 0.0)",
+          "oklch(37.9% 0.000 0.0)",
+          "oklch(49.3% 0.000 0.0)",
+          "oklch(60.7% 0.000 0.0)",
+          "oklch(72.1% 0.000 0.0)",
+          "oklch(83.6% 0.000 0.0)",
+          "oklch(95.0% 0.000 0.0)"
+        ]
+      },
+      "cobalt": {
+        "role": "primary",
+        "displayName": "Signal Cobalt",
+        "canonical": "#2642FF",
+        "tonalRamp": [
+          "oklch(15.0% 0.274 266.9)",
+          "oklch(26.4% 0.274 266.9)",
+          "oklch(37.9% 0.274 266.9)",
+          "oklch(49.3% 0.274 266.9)",
+          "oklch(60.7% 0.274 266.9)",
+          "oklch(72.1% 0.274 266.9)",
+          "oklch(83.6% 0.274 266.9)",
+          "oklch(95.0% 0.274 266.9)"
+        ]
+      },
+      "cobalt-hover": {
+        "role": "primary",
+        "displayName": "Cobalt Hover",
+        "canonical": "#3a54ff",
+        "tonalRamp": [
+          "oklch(15.0% 0.252 268.9)",
+          "oklch(26.4% 0.252 268.9)",
+          "oklch(37.9% 0.252 268.9)",
+          "oklch(49.3% 0.252 268.9)",
+          "oklch(60.7% 0.252 268.9)",
+          "oklch(72.1% 0.252 268.9)",
+          "oklch(83.6% 0.252 268.9)",
+          "oklch(95.0% 0.252 268.9)"
+        ]
+      },
+      "cyan": {
+        "role": "secondary",
+        "displayName": "Signal Cyan",
+        "canonical": "#00FFE0",
+        "tonalRamp": [
+          "oklch(15.0% 0.163 179.7)",
+          "oklch(26.4% 0.163 179.7)",
+          "oklch(37.9% 0.163 179.7)",
+          "oklch(49.3% 0.163 179.7)",
+          "oklch(60.7% 0.163 179.7)",
+          "oklch(72.1% 0.163 179.7)",
+          "oklch(83.6% 0.163 179.7)",
+          "oklch(95.0% 0.163 179.7)"
+        ]
+      },
+      "status": {
+        "role": "tertiary",
+        "displayName": "Live Green",
+        "canonical": "#4ade80",
+        "tonalRamp": [
+          "oklch(15.0% 0.182 151.7)",
+          "oklch(26.4% 0.182 151.7)",
+          "oklch(37.9% 0.182 151.7)",
+          "oklch(49.3% 0.182 151.7)",
+          "oklch(60.7% 0.182 151.7)",
+          "oklch(72.1% 0.182 151.7)",
+          "oklch(83.6% 0.182 151.7)",
+          "oklch(95.0% 0.182 151.7)"
+        ]
+      },
+      "status-wash": {
+        "role": "tertiary",
+        "displayName": "Status Wash",
+        "canonical": "rgba(74, 222, 128, 0.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.182 151.7)",
+          "oklch(26.4% 0.182 151.7)",
+          "oklch(37.9% 0.182 151.7)",
+          "oklch(49.3% 0.182 151.7)",
+          "oklch(60.7% 0.182 151.7)",
+          "oklch(72.1% 0.182 151.7)",
+          "oklch(83.6% 0.182 151.7)",
+          "oklch(95.0% 0.182 151.7)"
+        ]
+      },
+      "copied": {
+        "role": "tertiary",
+        "displayName": "Copied Wash",
+        "canonical": "rgba(74, 222, 128, 0.16)",
+        "tonalRamp": [
+          "oklch(15.0% 0.182 151.7)",
+          "oklch(26.4% 0.182 151.7)",
+          "oklch(37.9% 0.182 151.7)",
+          "oklch(49.3% 0.182 151.7)",
+          "oklch(60.7% 0.182 151.7)",
+          "oklch(72.1% 0.182 151.7)",
+          "oklch(83.6% 0.182 151.7)",
+          "oklch(95.0% 0.182 151.7)"
+        ]
+      },
+      "fail": {
+        "role": "tertiary",
+        "displayName": "Copy Rose",
+        "canonical": "#fecaca",
+        "tonalRamp": [
+          "oklch(15.0% 0.059 18.3)",
+          "oklch(26.4% 0.059 18.3)",
+          "oklch(37.9% 0.059 18.3)",
+          "oklch(49.3% 0.059 18.3)",
+          "oklch(60.7% 0.059 18.3)",
+          "oklch(72.1% 0.059 18.3)",
+          "oklch(83.6% 0.059 18.3)",
+          "oklch(95.0% 0.059 18.3)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headline. White, or a downward fade from white to Display Fade where background clipping is supported. Measure capped at 11.2em."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings, with balanced line breaks."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel and auth-card titles. Registry group titles are 1rem at the same weight and tracking."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default reading text at 16px. The hero lede and section leads step up slightly and use Muted."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "JetBrains Mono for tool names and the rest of the machine strings."
+      }
+    },
+    "shadows": [
+      {
+        "name": "plate",
+        "value": "0 22px 50px rgba(0, 0, 0, 0.45)",
+        "purpose": "The URL frame only. Glass panels, the stats strip, and the nav stay flat."
+      }
+    ],
+    "motion": [
+      {
+        "name": "pulse",
+        "value": "pulse 2.2s ease-out infinite",
+        "purpose": "Status dot only, and only when reduced motion is not requested. Mid-cycle opacity is 0.45 and scale is 0.82."
+      },
+      {
+        "name": "press",
+        "value": "translateY(1px)",
+        "purpose": "Button active state. No duration is set."
+      },
+      {
+        "name": "scroll",
+        "value": "smooth",
+        "purpose": "Document scrolling when reduced motion is not requested."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "panel",
+        "value": "900px"
+      },
+      {
+        "name": "compact",
+        "value": "720px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "White pill for the URL copy, install links, and Verifik Docs.",
+      "html": "<div class=\"ds-btn-stage\"><button class=\"ds-btn-primary\" type=\"button\">Copy URL</button></div>",
+      "css": ".ds-btn-stage { background: #050505; padding: 16px; }\n.ds-btn-primary {\n  display: inline-flex; align-items: center; justify-content: center;\n  height: 36px; padding: 0 16px; border-radius: 99px; border: 1px solid transparent;\n  background: #ffffff; color: #000000; cursor: pointer; text-decoration: none;\n  font-family: Outfit, \"Segoe UI\", sans-serif; font-weight: 500; font-size: 0.92rem; line-height: 1; white-space: nowrap;\n}\n.ds-btn-primary:hover { background: #f4f5ff; }\n.ds-btn-primary:active { transform: translateY(1px); }\n.ds-btn-primary:focus-visible { outline: 2px solid #00FFE0; outline-offset: 3px; }\n.ds-btn-primary.is-copied { background: rgba(74, 222, 128, 0.16); color: #4ade80; border-color: transparent; }\n.ds-btn-primary.is-failed { background: transparent; color: #fecaca; border-color: rgba(254, 202, 202, 0.5); }"
+    },
+    {
+      "name": "Cobalt Button",
+      "kind": "button",
+      "refersTo": "button-cobalt",
+      "description": "Signal Cobalt pill for the API tokens destination.",
+      "html": "<div class=\"ds-btn-stage\"><a class=\"ds-btn-cobalt\" href=\"https://ai.verifik.co\">API tokens</a></div>",
+      "css": ".ds-btn-stage { background: #050505; padding: 16px; }\n.ds-btn-cobalt {\n  display: inline-flex; align-items: center; justify-content: center;\n  height: 36px; padding: 0 16px; border-radius: 99px; border: 1px solid transparent;\n  background: #2642FF; color: #ffffff; cursor: pointer; text-decoration: none;\n  font-family: Outfit, \"Segoe UI\", sans-serif; font-weight: 500; font-size: 0.92rem; line-height: 1; white-space: nowrap;\n}\n.ds-btn-cobalt:hover { background: #3a54ff; }\n.ds-btn-cobalt:active { transform: translateY(1px); }\n.ds-btn-cobalt:focus-visible { outline: 2px solid #00FFE0; outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Transparent pill for secondary copy actions, disclosures, and the Dashboard link.",
+      "html": "<div class=\"ds-btn-stage\"><button class=\"ds-btn-secondary\" type=\"button\">Copy JSON</button></div>",
+      "css": ".ds-btn-stage { background: #050505; padding: 16px; }\n.ds-btn-secondary {\n  display: inline-flex; align-items: center; justify-content: center;\n  height: 36px; padding: 0 16px; border-radius: 99px;\n  border: 1px solid rgba(255, 255, 255, 0.2);\n  background: transparent; color: #ffffff; cursor: pointer; text-decoration: none;\n  font-family: Outfit, \"Segoe UI\", sans-serif; font-weight: 500; font-size: 0.92rem; line-height: 1; white-space: nowrap;\n}\n.ds-btn-secondary:hover { border-color: rgba(255, 255, 255, 0.45); background: rgba(255, 255, 255, 0.04); }\n.ds-btn-secondary:active { transform: translateY(1px); }\n.ds-btn-secondary:focus-visible { outline: 2px solid #00FFE0; outline-offset: 3px; }\n.ds-btn-secondary.is-copied { background: rgba(74, 222, 128, 0.16); color: #4ade80; border-color: transparent; }\n.ds-btn-secondary.is-failed { background: transparent; color: #fecaca; border-color: rgba(254, 202, 202, 0.5); }"
+    },
+    {
+      "name": "Hero Status Pill",
+      "kind": "chip",
+      "refersTo": "status-pill-hero",
+      "description": "Brief-pinned status control above the headline. The nav pill is the same control at 28px, reading the version only.",
+      "html": "<div class=\"ds-status-stage\"><p class=\"ds-status-pill\"><span class=\"ds-status-dot\" aria-hidden=\"true\"></span>MCP Server v0.1.5 · Streamable HTTP</p></div>",
+      "css": ".ds-status-stage { background: #050505; padding: 16px; }\n.ds-status-pill {\n  display: inline-flex; align-items: center; gap: 8px; margin: 0;\n  height: 32px; padding: 0 12px 0 10px; border-radius: 99px;\n  background: rgba(74, 222, 128, 0.1); color: #4ade80;\n  font-family: \"JetBrains Mono\", ui-monospace, \"SFMono-Regular\", Menlo, Consolas, monospace; font-size: 12px; font-weight: 500; letter-spacing: 0; white-space: nowrap;\n}\n.ds-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; flex: none; }\n.ds-status-pill:focus-visible { outline: 2px solid #00FFE0; outline-offset: 3px; }\n@media (prefers-reduced-motion: no-preference) {\n  .ds-status-dot { animation: ds-pulse 2.2s ease-out infinite; }\n}\n@keyframes ds-pulse {\n  0%, 100% { opacity: 1; transform: scale(1); }\n  50% { opacity: 0.45; transform: scale(0.82); }\n}"
+    },
+    {
+      "name": "MCP Badge",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Mono badge that follows the wordmark in the nav and the footer.",
+      "html": "<div class=\"ds-badge-stage\"><span class=\"ds-badge\">MCP</span></div>",
+      "css": ".ds-badge-stage { background: #050505; padding: 16px; }\n.ds-badge {\n  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 99px;\n  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06);\n  color: #ffffff; font-family: \"JetBrains Mono\", ui-monospace, \"SFMono-Regular\", Menlo, Consolas, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.14em;\n}"
+    },
+    {
+      "name": "Tool Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Mono tag on a tool row. The confirm variant marks a tool that requires confirm: true.",
+      "html": "<div class=\"ds-tag-stage\"><div class=\"ds-tag-row\"><span class=\"ds-tag\">Free</span><span class=\"ds-tag ds-tag-confirm\">Needs confirm</span></div></div>",
+      "css": ".ds-tag-stage { background: #050505; padding: 16px; }\n.ds-tag-row { display: flex; gap: 8px; }\n.ds-tag {\n  display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 99px;\n  border: 1px solid rgba(255, 255, 255, 0.16); color: #e7e7ef;\n  font-family: \"JetBrains Mono\", ui-monospace, \"SFMono-Regular\", Menlo, Consolas, monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;\n}\n.ds-tag-confirm { border-color: rgba(0, 255, 224, 0.45); color: #00FFE0; }"
+    },
+    {
+      "name": "Glass Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Glass panel for a client install, an auth block, or a registry group.",
+      "html": "<div class=\"ds-card-stage\"><article class=\"ds-card\"><h3 class=\"ds-card-title\">Cursor</h3><p class=\"ds-card-note\">Installs the hosted server in Cursor.</p></article></div>",
+      "css": ".ds-card-stage { background: #050505; padding: 16px; }\n.ds-card {\n  background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1);\n  border-radius: 16px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);\n  padding: 16px; color: #f4f5f7; font-family: Outfit, \"Segoe UI\", sans-serif;\n}\n.ds-card-title { margin: 0; font-size: 1.05rem; font-weight: 600; letter-spacing: -0.02em; color: #f4f5f7; }\n.ds-card-note { margin: 10px 0 0; color: #c8c8d2; font-size: 0.92rem; line-height: 1.5; }"
+    },
+    {
+      "name": "Tool Search",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Sticky mono field that filters the registry by tool, country, or category.",
+      "html": "<div class=\"ds-search-stage\"><input class=\"ds-search\" type=\"search\" placeholder=\"Filter by tool, country, or category\"></div>",
+      "css": ".ds-search-stage { background: #050505; padding: 16px; }\n.ds-search {\n  width: 100%; height: 46px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.14);\n  background: rgba(5, 5, 5, 0.82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);\n  color: #ffffff; font-family: \"JetBrains Mono\", ui-monospace, \"SFMono-Regular\", Menlo, Consolas, monospace; font-size: 13px; padding: 0 14px;\n}\n.ds-search::placeholder { color: #b7b7c4; }\n.ds-search:focus-visible { outline: 2px solid #00FFE0; outline-offset: 3px; }"
+    },
+    {
+      "name": "URL Plate",
+      "kind": "custom",
+      "description": "The lifted connection plate: cobalt-to-cyan rim, near-black well, and the primary copy pill.",
+      "html": "<div class=\"ds-url-stage\"><div class=\"ds-url-frame\"><div class=\"ds-url-bar\"><span class=\"ds-url-label\">Server</span><code class=\"ds-url-value\">https://mcp.verifik.co/mcp</code><button class=\"ds-btn-primary\" type=\"button\">Copy URL</button></div></div></div>",
+      "css": ".ds-url-stage { background: #050505; padding: 16px; }\n.ds-url-frame {\n  padding: 1px; border-radius: 16px;\n  background: linear-gradient(100deg, rgba(38, 66, 255, 0.95), rgba(0, 255, 224, 0.7));\n  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);\n}\n.ds-url-bar {\n  display: flex; align-items: center; gap: 12px; min-width: 0;\n  padding: 8px 8px 8px 16px; border-radius: 15px; background: rgba(8, 8, 10, 0.94);\n}\n.ds-url-label {\n  flex: none; font-family: \"JetBrains Mono\", ui-monospace, \"SFMono-Regular\", Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 0.14em;\n  text-transform: uppercase; color: #a3a3b0;\n}\n.ds-url-value {\n  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\n  font-family: \"JetBrains Mono\", ui-monospace, \"SFMono-Regular\", Menlo, Consolas, monospace; font-size: 14px; color: #ffffff;\n}\n.ds-btn-primary {\n  display: inline-flex; align-items: center; justify-content: center;\n  height: 36px; padding: 0 16px; border-radius: 99px; border: 1px solid transparent;\n  background: #ffffff; color: #000000; cursor: pointer;\n  font-family: Outfit, \"Segoe UI\", sans-serif; font-weight: 500; font-size: 0.92rem; line-height: 1;\n}\n.ds-btn-primary:hover { background: #f4f5ff; }\n.ds-btn-primary:active { transform: translateY(1px); }\n.ds-btn-primary:focus-visible { outline: 2px solid #00FFE0; outline-offset: 3px; }"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "nav",
+      "description": "Fixed frosted bar with the wordmark, MCP badge, links, and the nav version pill.",
+      "html": "<div class=\"ds-nav-stage\"><header class=\"ds-nav\"><div class=\"ds-nav-inner\"><a class=\"ds-brand\" href=\"https://verifik.co\"><svg class=\"ds-wordmark\" aria-hidden=\"true\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\" width=\"152\" height=\"36\" viewBox=\"0 0 152 36\" fill=\"none\"><path d=\"M139.461 25.8281V32.1072H135.649V5.5332H139.461V21.829L146.151 14.466H150.861L143.759 21.9037L151.197 32.1072H146.675L141.106 24.1836L139.461 25.8281Z\" fill=\"white\"/><path d=\"M126.942 32.1083V17.3076H119.953V32.1083H116.14V17.3076H113.524V14.467H116.14V12.5983C116.14 11.5019 116.315 10.5177 116.663 9.64558C117.012 8.74857 117.498 7.9886 118.121 7.36567C118.769 6.71783 119.554 6.23195 120.476 5.90802C121.398 5.55919 122.419 5.38477 123.541 5.38477C124.313 5.38477 125.148 5.49689 126.045 5.72115C126.942 5.92048 127.714 6.18211 128.362 6.50603L127.577 9.12232C127.104 8.92299 126.58 8.76103 126.007 8.63644C125.459 8.51186 124.936 8.44956 124.438 8.44956C122.967 8.44956 121.846 8.78594 121.074 9.4587C120.326 10.1315 119.953 11.315 119.953 13.0094V14.467H130.791V32.1083H126.942Z\" fill=\"white\"/><path d=\"M106.129 32.1076V14.4663H109.979V32.1076H106.129ZM108.072 10.0934C107.4 10.0934 106.864 9.89404 106.465 9.49537C106.067 9.07178 105.867 8.54852 105.867 7.9256C105.867 7.30267 106.067 6.79187 106.465 6.3932C106.864 5.96961 107.4 5.75781 108.072 5.75781C108.72 5.75781 109.243 5.96961 109.642 6.3932C110.066 6.79187 110.278 7.30267 110.278 7.9256C110.278 8.57344 110.066 9.0967 109.642 9.49537C109.243 9.89404 108.72 10.0934 108.072 10.0934Z\" fill=\"white\"/><path d=\"M91.7373 32.1082V14.467H94.6526L95.2132 17.8682C95.6368 16.8216 96.322 15.9495 97.2689 15.2519C98.2157 14.5293 99.3619 14.168 100.707 14.168C101.305 14.168 101.816 14.2178 102.24 14.3175C102.688 14.4171 103.087 14.5542 103.436 14.7286L102.726 17.9429C102.427 17.7934 102.078 17.6688 101.679 17.5691C101.305 17.4695 100.869 17.4196 100.371 17.4196C99.0006 17.4196 97.8544 17.8931 96.9325 18.8399C96.0106 19.7618 95.5496 21.1697 95.5496 23.0634V32.1082H91.7373Z\" fill=\"white\"/><path d=\"M88.045 23.9604H75.6737V24.1099C75.6737 25.9039 76.197 27.2619 77.2435 28.1838C78.29 29.1057 79.6729 29.5667 81.3922 29.5667C82.339 29.5667 83.1862 29.492 83.9337 29.3425C84.7062 29.168 85.4786 28.9064 86.251 28.5576L86.9985 31.3607C86.2759 31.6847 85.4163 31.9463 84.4196 32.1456C83.4229 32.3699 82.3266 32.482 81.1306 32.482C79.8598 32.482 78.6513 32.3076 77.5051 31.9587C76.3589 31.6099 75.3498 31.0617 74.4777 30.3142C73.6305 29.5667 72.9578 28.6199 72.4594 27.4737C71.9611 26.3275 71.7119 24.9571 71.7119 23.3624C71.7119 21.9919 71.9112 20.7461 72.3099 19.6248C72.7335 18.4786 73.3191 17.5069 74.0666 16.7095C74.839 15.8872 75.7609 15.2643 76.8324 14.8407C77.9287 14.3922 79.1372 14.168 80.4578 14.168C81.604 14.168 82.638 14.3548 83.56 14.7286C84.5068 15.1024 85.3042 15.6381 85.952 16.3358C86.6248 17.0085 87.1356 17.8432 87.4844 18.8399C87.8582 19.8117 88.045 20.8956 88.045 22.0916V23.9604ZM84.0832 21.2693C84.0832 20.6713 84.0085 20.1107 83.859 19.5874C83.7095 19.0642 83.4852 18.6157 83.1862 18.2419C82.8872 17.8432 82.4885 17.5318 81.9902 17.3075C81.5168 17.0583 80.9437 16.9338 80.2709 16.9338C79.0251 16.9338 78.0035 17.3324 77.2061 18.1298C76.4337 18.9271 75.9603 19.9986 75.7859 21.3441L84.0832 21.2693Z\" fill=\"white\"/><path d=\"M54.3318 8.5625L58.8917 21.4571C59.0412 21.8807 59.2031 22.3541 59.3775 22.8773C59.5769 23.4006 59.7762 23.9488 59.9756 24.5219C60.1749 25.0701 60.3618 25.6307 60.5362 26.2038C60.7355 26.7519 60.9099 27.2628 61.0594 27.7362H61.1342C61.2588 27.2628 61.4083 26.7644 61.5827 26.2412C61.7571 25.693 61.9315 25.1448 62.106 24.5966C62.2804 24.0485 62.4548 23.5252 62.6292 23.0269C62.8036 22.5285 62.9656 22.0925 63.1151 21.7187L67.8992 8.5625H72.0479L63.0777 32.1091H59.0038L50.1084 8.5625H54.3318Z\" fill=\"white\"/><path d=\"M40.1672 1.48121C40.1672 1.48121 35.2314 -0.431382 31.1427 3.95016C27.8913 1.47476 23.7768 0 19.3784 0C15.0612 0 10.8092 1.50218 7.41386 4.17674C4.07241 6.81018 1.65601 10.5741 0.610295 14.7065C-0.909205 20.7063 0.329562 28.122 5.21947 32.2617C10.0603 36.3602 16.5252 37.1206 21.8173 34.3864C25.1218 32.6794 27.3234 30.033 28.8333 26.6505C30.8161 22.2085 33.0306 17.0908 35.0126 12.6488C36.6415 16.0877 36.6978 20.004 35.99 23.3623C35.2829 26.7199 33.44 29.8266 30.8354 32.0537C30.4477 32.3851 30.0342 32.7084 29.7825 33.1519C29.1526 34.2581 30.3681 35.5644 31.4411 34.7234C31.9229 34.346 32.4152 33.9163 32.8745 33.4397C36.5056 29.9105 38.8359 24.958 38.8359 19.4872C38.8359 16.0426 37.9141 12.6899 36.3455 9.88468C38.4924 5.14594 40.1688 1.4804 40.1688 1.4804M11.386 26.6924C8.1708 26.8827 4.99424 25.104 3.49485 22.248C2.81675 20.9571 2.47408 19.488 2.54084 18.0285C2.69689 14.6178 4.04747 11.3159 6.19601 8.68085C8.28422 6.11997 11.1229 4.19851 14.2689 3.20351C14.8971 3.00516 15.5374 2.84228 16.185 2.71891C17.2403 2.51733 18.3142 2.41735 19.3889 2.41735C23.4969 2.41735 27.1995 3.83889 29.7728 5.92404C29.2869 6.64166 28.7995 7.35848 28.3112 8.0753C27.1601 9.76535 26.005 11.453 24.8451 13.1366C23.4873 15.1064 22.1238 17.0722 20.7443 19.0267C18.8515 21.707 17.2226 24.8403 14.0268 26.132C13.1991 26.4667 12.2756 26.64 11.3868 26.6924H11.386Z\" fill=\"#F4F5FF\"/></svg><span class=\"ds-badge\">MCP</span></a><nav class=\"ds-nav-links\" aria-label=\"Primary\"><a href=\"#clients\">Clients</a><a href=\"#auth\">Auth</a><a href=\"#tools\">Tools</a><a href=\"https://docs.verifik.co\">Docs</a><a href=\"https://verifik.co/en/coverage/\">Coverage</a></nav><p class=\"ds-status-pill\"><span class=\"ds-status-dot\" aria-hidden=\"true\"></span>v0.1.5</p></div></header></div>",
+      "css": ".ds-nav-stage { background: #050505; }\n.ds-nav {\n  height: 64px; background: rgba(5, 5, 5, 0.6);\n  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);\n  border-bottom: 1px solid rgba(255, 255, 255, 0.06);\n  font-family: Outfit, \"Segoe UI\", sans-serif;\n}\n.ds-nav-inner { height: 64px; display: flex; align-items: center; gap: 18px; padding: 0 24px; }\n.ds-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #ffffff; }\n.ds-wordmark { height: 26px; width: auto; display: block; }\n.ds-badge {\n  display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 99px;\n  border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06);\n  color: #ffffff; font-family: \"JetBrains Mono\", ui-monospace, \"SFMono-Regular\", Menlo, Consolas, monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.14em;\n}\n.ds-nav-links { display: flex; align-items: center; gap: 20px; margin-left: auto; }\n.ds-nav-links a { color: #d5d5de; text-decoration: none; font-size: 0.95rem; font-weight: 400; }\n.ds-nav-links a:hover { color: #ffffff; }\n.ds-nav-links a:focus-visible { outline: 2px solid #00FFE0; outline-offset: 3px; }\n.ds-status-pill {\n  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 0 18px;\n  height: 28px; padding: 0 12px 0 10px; border-radius: 99px;\n  background: rgba(74, 222, 128, 0.1); color: #4ade80;\n  font-family: \"JetBrains Mono\", ui-monospace, \"SFMono-Regular\", Menlo, Consolas, monospace; font-size: 12px; font-weight: 500; letter-spacing: 0; white-space: nowrap;\n}\n.ds-status-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; flex: none; }\n@media (prefers-reduced-motion: no-preference) {\n  .ds-status-dot { animation: ds-pulse 2.2s ease-out infinite; }\n}\n@keyframes ds-pulse {\n  0%, 100% { opacity: 1; transform: scale(1); }\n  50% { opacity: 0.45; transform: scale(0.82); }\n}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Obsidian Connection Plate",
+    "overview": "The page is a dark instrument whose first object is the hosted server URL. Obsidian is the ground. Grouped content sits on glass. The URL plate is the one lifted object: a cobalt-to-cyan rim, a near-black well, and a single deep shadow. Cobalt and cyan otherwise read as light, pooled in the top corners and reused for text selection, the focus ring, and the confirm tag.\n\nThe voice is a console. Outfit carries the interface at a 16px body. JetBrains Mono carries every string a developer copies or a machine identifies: the URL, tool names, commands, headers, the MCP badge, and both version pills. The measure is one column inside 1120px, with repeating panels opening to two columns from 900px. Motion is a status-dot pulse and smooth scrolling, and both yield when the user prefers reduced motion.\n\nThe hero status pill is a brief-pinned status control. It sits above the headline and reads `MCP Server v<version> · Streamable HTTP`, with the same green dot as the nav pill that reads `v<version>`. The wordmark and the favicon are the supplied SVGs.",
+    "keyCharacteristics": [
+      "Obsidian ground, glass panels, and a single lifted URL plate",
+      "Cobalt and cyan used as light, with one solid cobalt pill",
+      "White, cobalt, and transparent pills at a 99px radius",
+      "Outfit for the interface, JetBrains Mono for machine strings",
+      "A nav version pill and a brief-pinned hero status pill",
+      "The supplied SVG wordmark and favicon, with no rasters"
+    ],
+    "rules": [
+      {
+        "name": "The Light, Not Fill Rule",
+        "body": "Cobalt and cyan act as light: the corner glows, the URL rim, text selection, and the cyan focus ring. The cobalt pill is the only solid cobalt fill. Cyan does not fill a button or a panel.",
+        "section": "colors"
+      },
+      {
+        "name": "The Live Green Rule",
+        "body": "Green is the live dot, the status-pill text, and the copied-button wash. A failed copy uses Copy Rose. Green does not decorate headings or panels.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Faces Rule",
+        "body": "Outfit sets interface prose, titles, and buttons. JetBrains Mono sets every machine string: URLs, tool names, commands, headers, badges, tags, and versions.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tight Display Rule",
+        "body": "Display, headlines, and stat figures use -0.03em tracking. Body copy and the status pill use normal tracking.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Column Rule",
+        "body": "Prose stays in the 1120px column. Repeating panels become two columns from 900px. The stats strip is four cells inside the hero, folding to two by two at 720px.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Glass Rule",
+        "body": "Panels, the stats strip, and the nav stay flat. Depth is the glass fill, the 1px border, and the 16px blur. The only drop shadow is the URL plate.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Pill and Panel Rule",
+        "body": "Buttons, badges, tags, and status controls are 99px pills. Groups of content are 16px panels. The tool search and inset machine text sit in a 12px well.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Copy Return Rule",
+        "body": "A copy control shows Copied! or Copy failed, then restores its label after 1600ms.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do keep the ground on Obsidian and put grouped content on Glass with a 1px Line border and a 16px blur.",
+      "Do use the white pill for the primary copy and install actions, and the cobalt pill for the token destination.",
+      "Do mark keyboard focus with a 2px Signal Cyan outline, 3px outside the control, and keep the skip link a white pill.",
+      "Do keep both status pills: the nav version, and the hero line `MCP Server v<version> · Streamable HTTP` with its live dot.",
+      "Do use the supplied wordmark SVG and favicon SVG.",
+      "Do stop the status-dot pulse and smooth scrolling when the user prefers reduced motion.",
+      "Do leave navigation and footer links ununderlined, in Nav Ink, turning white on hover."
+    ],
+    "donts": [
+      "Don't fill panels or body text with cobalt or cyan. Cyan stays on the focus ring, the confirm tag, the glow, and the URL rim.",
+      "Don't add a drop shadow to glass panels, the nav, or the stats strip. The plate shadow belongs to the URL frame only.",
+      "Don't use a hard offset shadow.",
+      "Don't set machine strings in Outfit, or interface prose in JetBrains Mono.",
+      "Don't place a decorative label above a headline. The line above the hero headline is the status pill, including its live dot.",
+      "Don't recolor prose links to cobalt. They inherit the surrounding text and keep the underline.",
+      "Don't introduce a raster, a third typeface, or a display face other than Outfit."
+    ]
+  }
+}

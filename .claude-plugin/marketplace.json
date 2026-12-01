@@ -1,0 +1,16 @@
+{
+  "name": "verifik",
+  "description": "Verifik identity, vehicle, business, and background checks for Claude Code.",
+  "owner": {
+    "name": "Open-Verifik"
+  },
+  "plugins": [
+    {
+      "name": "verifik",
+      "source": "./",
+      "description": "Use Verifik identity, document, vehicle, and background checks from Claude Code.",
+      "version": "0.1.5",
+      "homepage": "https://docs.verifik.co"
+    }
+  ]
+}
