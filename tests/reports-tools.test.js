@@ -22,6 +22,7 @@ const {
 	solvePreviewPow,
 	stripComposedReportData,
 	buildCompactedToolResult,
+	handleReportsToolCall,
 } = require("../lib/reports-tools");
 
 const ENV_KEYS = [
@@ -152,7 +153,7 @@ describe("Reports B2C tools and MCP App UI", { concurrency: false }, () => {
 		saved.clear();
 	});
 
-	it("registers all 11 model tools and 4 app-only tools with _meta.ui even when catalog is empty", async () => {
+	it("registers all 15 model tools and 4 app-only tools with _meta.ui even when catalog is empty", async () => {
 		global.fetch = async (url) => {
 			if (String(url).includes("/v2/client-features")) return jsonResponse({ data: [], page: 1, pages: 1 });
 			return jsonResponse({ data: [], page: 1, pages: 1, total: 0 });
@@ -168,7 +169,7 @@ describe("Reports B2C tools and MCP App UI", { concurrency: false }, () => {
 		const listed = await client.listTools();
 		const byName = new Map(listed.tools.map((t) => [t.name, t]));
 
-		assert.equal(REPORTS_TOOL_DEFINITIONS.length, 11);
+		assert.equal(REPORTS_TOOL_DEFINITIONS.length, 15);
 		assert.equal(REPORTS_APP_TOOL_DEFINITIONS.length, 4);
 
 		for (const def of [...REPORTS_TOOL_DEFINITIONS, ...REPORTS_APP_TOOL_DEFINITIONS]) {
@@ -632,5 +633,77 @@ describe("Reports B2C tools and MCP App UI", { concurrency: false }, () => {
 		);
 		assert.ok(JSON.stringify(compacted.structuredContent).length <= 45_000);
 		assert.ok(compacted.content[0].text.length <= 45_000);
+	});
+
+	it("handles public/auth Mini-RAG QA and creates or escalates support tickets via MCP", async () => {
+		const calls = [];
+		global.fetch = async (url, init = {}) => {
+			const target = String(url);
+			calls.push({ url: target, method: init.method || "GET", body: init.body ? JSON.parse(init.body) : null });
+			if (target.includes("/v3/reports-b2c/public/support/ask")) {
+				return jsonResponse({
+					data: {
+						query: "multas simit",
+						answer: "SIMIT muestra comparendos pendientes.",
+						supportEmail: "support@mg.verifik.co",
+					},
+				});
+			}
+			if (target.includes("/v3/reports-b2c/support/tickets/") && target.endsWith("/escalate")) {
+				return jsonResponse({
+					data: {
+						id: "tkt_123",
+						number: 4512,
+						priority: "critical",
+						status: "pending",
+					},
+				});
+			}
+			if (target.endsWith("/v3/reports-b2c/support/tickets") && init.method === "POST") {
+				return jsonResponse({
+					data: {
+						id: "tkt_123",
+						number: 4512,
+						priority: "critical",
+						originApp: "reports_b2c",
+					},
+				});
+			}
+			if (target.includes("/v2/")) {
+				return jsonResponse({ data: [], page: 1, pages: 1, total: 0 });
+			}
+			throw new Error(`Unexpected URL: ${target}`);
+		};
+
+		const publicQa = await handleReportsToolCall(
+			"reports_ask_support_qa",
+			{ query: "multas simit", lang: "es" },
+			{ apiBase: "https://api.verifik.test", omitToken: true }
+		);
+		assert.equal(publicQa.isError, undefined);
+		assert.equal(publicQa.structuredContent.data.supportEmail, "support@mg.verifik.co");
+
+		const created = await handleReportsToolCall(
+			"reports_create_support_ticket",
+			{
+				title: "Pago PSE no reflejado",
+				message: "Pagué hace 10 minutos para placa ABC123",
+				linkType: "billing",
+				plate: "abc-123",
+				urgent: true,
+			},
+			{ apiBase: "https://api.verifik.test", token: "tok_test" }
+		);
+		assert.equal(created.structuredContent.data.number, 4512);
+		const postCall = calls.find((c) => c.url.endsWith("/v3/reports-b2c/support/tickets") && c.method === "POST");
+		assert.equal(postCall.body.channel, "mcp");
+		assert.equal(postCall.body.plate, "ABC123");
+
+		const escalated = await handleReportsToolCall(
+			"reports_update_support_ticket",
+			{ ticketId: "tkt_123", action: "escalate", reason: "Customer blocked" },
+			{ apiBase: "https://api.verifik.test", token: "tok_test" }
+		);
+		assert.equal(escalated.structuredContent.data.priority, "critical");
 	});
 });
