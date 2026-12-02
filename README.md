@@ -181,6 +181,28 @@ The catalog can optionally refresh in memory when `VERIFIK_MCP_CATALOG_REFRESH_M
 
 **New Verifik endpoints appear automatically** the next time the catalog loads — no package update required.
 
+### 6. Vehicle Reports (B2C) & MCP App (`lib/reports-tools.js`)
+
+In addition to the dynamic catalog, the server registers **11 model-facing Reports B2C tools** (`reports_*`) targeting `/v3/reports-b2c/*` and an interactive **MCP App** view (`ui://reports/vehicle-report.html`, `mimeType: "text/html;profile=mcp-app"`):
+
+| Tool | Auth | Purpose |
+| --- | --- | --- |
+| `reports_list_products` | Public | List report products (`co_vehicle_basic`, `co_vehicle_full`), COP pricing, and included blocks |
+| `reports_list_packs` | Public | List prepaid multi-report credit packs and discounts |
+| `reports_preview_plate` | Public | Solve the SHA-256 Hashcash PoW challenge and preview plate availability in RUNT |
+| `reports_get_sandbox_report` | Public · MCP App | Free deterministic sandbox report (`clean`, `warnings`, `alerts`) rendered in the MCP App UI |
+| `reports_generate_vehicle_report` | Bearer token · MCP App | Generate a live or sandbox report (`createdByChannel: "mcp"` injected automatically) |
+| `reports_get_order` | Bearer token · MCP App | Fetch order status, localized `composedReport`, PDF/share URLs, and verification hash |
+| `reports_list_orders` | Bearer token | List recent Reports B2C orders (`limit`, `offset`) |
+| `reports_export_pdf_url` | Bearer token | Export or retrieve a signed PDF download URL for a completed/partial order |
+| `reports_create_share_link` | Bearer token | Create or regenerate a public shareable report URL |
+| `reports_list_vouchers` | Bearer token | Check prepaid voucher balances and recent ledger entries |
+| `reports_list_webhooks` | Bearer token | Inspect configured Reports B2C webhook endpoints and delivery status |
+
+- **Public tools in stdio**: `reports_list_products`, `reports_list_packs`, `reports_preview_plate`, and `reports_get_sandbox_report` work in stdio mode even without `VERIFIK_API_TOKEN`.
+- **MCP App UI (`ui://reports/vehicle-report.html`)**: Bundled with `@modelcontextprotocol/ext-apps` and `esbuild` into `lib/ui/vehicle-report.html` (`npm run build:ui`). Supports light/dark host themes, EN/ES switching, `VehicleDiagnosticSummary`, 6-card executive verdict strip, block tabs, audit trail, async order polling, and in-view PDF/share actions via app-only tools (`_meta.ui.visibility: ["app"]`).
+- **Result compaction**: Raw `composedReport.blocks[*].data` payloads are stripped automatically so `CallToolResult` stays within `VERIFIK_MCP_MAX_RESULT_CHARS` (`45000`) and under `1 MiB`.
+
 ## Response format
 
 MCP tool results are JSON text. Paid feature calls are wrapped so your assistant always sees the HTTP status and the Verifik body together:
@@ -694,6 +716,7 @@ The hosted URL is separate. It still needs `Authorization: Bearer` on every requ
 
 ### Unreleased
 
+- Vehicle Reports (B2C) tools (`reports_*`, 11 model-facing + 4 app-only tools) with automatic SHA-256 PoW preview solver, `createdByChannel: "mcp"` attribution, and interactive MCP App view (`ui://reports/vehicle-report.html`, `npm run build:ui`)
 - Hosted stateless Streamable HTTP at `https://mcp.verifik.co/mcp` (`npm run start:http`), with per-request bearer tokens, `GET /healthz`, and the same tool registry as stdio
 - The server stays up when `VERIFIK_API_TOKEN` is missing or rejected and explains how to fix it (`verifik_get_started`)
 - Catalog loads time out (`VERIFIK_MCP_CATALOG_TIMEOUT_MS`, default 15s), retry once, and fall back to the bundled snapshot

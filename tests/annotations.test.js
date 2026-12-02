@@ -8,6 +8,10 @@ const { InMemoryTransport } = require("@modelcontextprotocol/sdk/inMemory.js");
 
 const { createApp } = require("../server");
 const { META_TOOL_DEFINITIONS } = require("../lib/meta-tools");
+const {
+	REPORTS_TOOL_DEFINITIONS,
+	REPORTS_APP_TOOL_DEFINITIONS,
+} = require("../lib/reports-tools");
 
 const ENV_KEYS = ["VERIFIK_API_TOKEN", "VERIFIK_MCP_READ_ONLY", "VERIFIK_MCP_CODES"];
 
@@ -82,7 +86,12 @@ describe("tool annotations and read-only mode", { concurrency: false }, () => {
 		const client = await connectClient(server);
 		const listed = await client.listTools();
 
-		assert.equal(listed.tools.length, 5);
+		const expectedCount =
+			META_TOOL_DEFINITIONS.length +
+			REPORTS_TOOL_DEFINITIONS.length +
+			REPORTS_APP_TOOL_DEFINITIONS.length +
+			3;
+		assert.equal(listed.tools.length, expectedCount);
 		for (const tool of listed.tools) {
 			assert.equal(typeof tool.title, "string", tool.name);
 			assert.equal(typeof tool.annotations.readOnlyHint, "boolean", tool.name);

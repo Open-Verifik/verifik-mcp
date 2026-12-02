@@ -10,6 +10,10 @@ const { ToolListChangedNotificationSchema } = require("@modelcontextprotocol/sdk
 const { createApp } = require("../server");
 const { CatalogCache } = require("../lib/catalog");
 const { formatToolError } = require("../lib/tool-error");
+const {
+	REPORTS_TOOL_DEFINITIONS,
+	REPORTS_APP_TOOL_DEFINITIONS,
+} = require("../lib/reports-tools");
 
 const ENV_KEYS = [
 	"VERIFIK_API_TOKEN",
@@ -165,7 +169,14 @@ describe("startup and catalog fallback", { concurrency: false }, () => {
 		const listed = await client.listTools();
 		const names = listed.tools.map((tool) => tool.name).sort();
 
-		assert.deepEqual(names, ["colombia_api_identity_lookup", "verifik_get_feature", "verifik_list_catalog"]);
+		const expectedNames = [
+			"colombia_api_identity_lookup",
+			"verifik_get_feature",
+			"verifik_list_catalog",
+			...REPORTS_TOOL_DEFINITIONS.map((tool) => tool.name),
+			...REPORTS_APP_TOOL_DEFINITIONS.map((tool) => tool.name),
+		].sort();
+		assert.deepEqual(names, expectedNames);
 		assert.doesNotMatch(client.getInstructions(), /verifik_get_started/);
 
 		const catalog = toolText(
