@@ -354,17 +354,17 @@
 			"validation": "document_liveness",
 			"fields": {
 				"image": {
-					"description": "Document photo as a base64-encoded JPEG/PNG string (with or without a data:image/...;base64, prefix), or a public https:// image URL. Required.",
+					"description": "Document photo as a base64-encoded JPEG/PNG/WebP string (up to 8 MB raw / 12 MB JSON, with or without a data:image/...;base64, prefix), or an allowlisted Verifik https:// storage URL. Required.",
 					"type": "string",
 					"imageInput": true
 				},
 				"validateScreenReplay": {
-					"description": "Run screen-replay detection. At least one validation flag must be true.",
+					"description": "Run screen-replay detection (phone/monitor photos & digital screenshots). At least one validation flag must be true.",
 					"type": "boolean",
 					"default": false
 				},
 				"validatePrintedCopy": {
-					"description": "Run printed-copy detection.",
+					"description": "Run printed-copy / photocopy detection.",
 					"type": "boolean",
 					"default": false
 				},
@@ -374,12 +374,51 @@
 					"default": false
 				},
 				"validateDigitalManipulation": {
-					"description": "Run digital-manipulation detection.",
+					"description": "Run digital-manipulation / forgery detection.",
+					"type": "boolean",
+					"default": false
+				},
+				"screenReplayCalibration": {
+					"description": "Sensitivity threshold for screen-replay detection: SOFT (>= 0.35), REGULAR (>= 0.50), or HARD (>= 0.70).",
+					"type": "string",
+					"enum": ["SOFT", "REGULAR", "HARD"],
+					"default": "REGULAR"
+				},
+				"printedCopyCalibration": {
+					"description": "Sensitivity threshold for printed-copy detection: SOFT (>= 0.35), REGULAR (>= 0.50), or HARD (>= 0.70).",
+					"type": "string",
+					"enum": ["SOFT", "REGULAR", "HARD"],
+					"default": "REGULAR"
+				},
+				"portraitSubstitutionCalibration": {
+					"description": "Sensitivity threshold for portrait-substitution detection: SOFT (>= 0.35), REGULAR (>= 0.50), or HARD (>= 0.70).",
+					"type": "string",
+					"enum": ["SOFT", "REGULAR", "HARD"],
+					"default": "REGULAR"
+				},
+				"digitalManipulationCalibration": {
+					"description": "Sensitivity threshold for digital-manipulation detection: SOFT (>= 0.35), REGULAR (>= 0.50), or HARD (>= 0.70).",
+					"type": "string",
+					"enum": ["SOFT", "REGULAR", "HARD"],
+					"default": "REGULAR"
+				},
+				"ignoreDocumentCroppedValidation": {
+					"description": "Skip cropped-document quality warnings.",
+					"type": "boolean",
+					"default": false
+				},
+				"ignoreColourLessValidation": {
+					"description": "Skip grayscale/colorless quality warnings.",
+					"type": "boolean",
+					"default": false
+				},
+				"includeForensicReport": {
+					"description": "When true, include a structured AI forensicAnalysis breakdown (summary, suspiciousRegions, visualIndicators, recommendation).",
 					"type": "boolean",
 					"default": false
 				},
 				"saveImage": {
-					"description": "When true, store the submitted image and return a URL.",
+					"description": "When true, store the submitted image (subject to DataRetention) and return a URL.",
 					"type": "boolean",
 					"default": false
 				},

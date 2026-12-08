@@ -623,4 +623,4 @@ Each row is one MCP tool when your account has access. Prices are per successful
 
 | Tool | Description | Method & path | Price |
 | --- | --- | --- | --- |
-| `document_liveness` | Document Liveness Detection | `GET` `document-liveness` | $0.24 |
+| `document_liveness` | Document Liveness Detection | `POST` `document-liveness` | $0.24 |

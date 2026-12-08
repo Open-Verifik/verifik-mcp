@@ -7664,7 +7664,7 @@
       "nameES": "Detección de Vitalidad de Documento",
       "country": "world",
       "url": "/document-liveness",
-      "method": null,
+      "method": "POST",
       "price": 0.24,
       "smartCheckPrice": 0.24,
       "baseCategory": "verification",
