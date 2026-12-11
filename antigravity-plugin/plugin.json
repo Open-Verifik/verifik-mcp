@@ -1,0 +1,18 @@
+{
+	"name": "verifik",
+	"displayName": "Verifik",
+	"version": "0.1.5",
+	"description": "Verify identities, companies, documents, and compliance risks across Latin America and globally. Includes the Verifik MCP server, OAuth account sign-in, interactive verification views, and KYC/KYB agent skills.",
+	"logo": "assets/logo.svg",
+	"suggestedPrompts": [
+		"Verify a citizen or company ID and run an adverse media risk check",
+		"Inspect this ID document image for screen replay, printed copy, or digital manipulation",
+		"Review my Verifik account status and generate a compliance brief for a verification"
+	],
+	"author": {
+		"name": "Verifik",
+		"url": "https://verifik.co"
+	},
+	"homepage": "https://verifik.co",
+	"repository": "https://github.com/Open-Verifik/verifik-mcp"
+}

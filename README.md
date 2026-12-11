@@ -703,6 +703,25 @@ Claude Code asks for an API token and stores it as a secret (`userConfig.api_tok
 
 The hosted URL is separate. It still needs `Authorization: Bearer` on every request until OAuth exists.
 
+## Antigravity Plugin
+
+The repository also includes the official **Verifik Antigravity Plugin** bundle in [antigravity-plugin/](antigravity-plugin/) — providing OAuth 2.1 PKCE sign-in, curated KYC/KYB verification tools, interactive **Verifik Workbench** MCP App views (`ui://verifik/workbench.html`), always-on confidentiality rules, and bundled agent skills.
+
+Install locally into `~/.gemini/config/plugins/verifik/` without modifying tracked repository files:
+
+```bash
+# Point at a local HTTP server (http://127.0.0.1:8080/mcp)
+node scripts/install-antigravity-plugin.mjs --env local
+
+# Point at a staging host (staging-mcp.verifik.co has no DNS record yet; set VERIFIK_MCP_STAGING_URL or use --url)
+VERIFIK_MCP_STAGING_URL="https://<your-staging-host>/mcp" node scripts/install-antigravity-plugin.mjs --env staging
+
+# Point at production (https://mcp.verifik.co/mcp)
+node scripts/install-antigravity-plugin.mjs --env prod
+```
+
+See [docs/antigravity-plugin.md](docs/antigravity-plugin.md) for the complete local testing loop, OAuth 2.1 walkthrough, Verifik Workbench verification steps, and staging deployment checklist.
+
 ## Changelog
 
 ### 0.1.5

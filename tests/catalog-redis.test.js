@@ -126,6 +126,15 @@ describe("redis catalog cache", () => {
 					if (name === "GET") {
 						const stored = store.get(key);
 						socket.write(stored == null ? "$-1\r\n" : `$${Buffer.byteLength(stored)}\r\n${stored}\r\n`);
+						continue;
+					}
+					if (name === "DEL") {
+						const removed = store.delete(key) ? 1 : 0;
+						socket.write(`:${removed}\r\n`);
+						continue;
+					}
+					if (name === "GETDEL") {
+						socket.write("-ERR unknown command 'GETDEL'\r\n");
 					}
 				}
 			});
@@ -140,6 +149,8 @@ describe("redis catalog cache", () => {
 			await client.set("verifik-mcp:catalog:abc", "{\"features\":[]}", 30);
 			assert.equal(await client.get("verifik-mcp:catalog:abc"), "{\"features\":[]}");
 			assert.equal(await client.get("missing"), null);
+			assert.equal(await client.getdel("verifik-mcp:catalog:abc"), "{\"features\":[]}");
+			assert.equal(await client.get("verifik-mcp:catalog:abc"), null);
 			assert.equal(encodeCommand(["PING"]).startsWith("*1"), true);
 		} finally {
 			await new Promise((resolve) => server.close(resolve));

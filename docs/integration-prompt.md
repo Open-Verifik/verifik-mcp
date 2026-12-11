@@ -1,7 +1,7 @@
 ---
 name: integrate_verifik
 version: "1"
-sha256: 0534f7df76549b3d59e78d1fc1e479a9809359298f88d27b0d36b3374441281f
+sha256: a866a959a55d931e54f8fc44c70eae0c0b0de8ad597d9af670a1fb1a462e693d
 ---
 # Integrate Verifik into this application
 
@@ -11,7 +11,7 @@ Add Verifik identity verification (Latin American government-source lookups, bio
 
 - REST API: `https://api.verifik.co`. Send `Authorization: Bearer $VERIFIK_API_KEY`.
 - Load the key from the runtime secret store. Never hard-code it, never print it, and never commit it.
-- Verifik does not publish a public sandbox key yet. Do not invent a `vk_test_` or `sk_test_` key. Until a sandbox exists, use a live key only after the person confirms it and sets a credit cap. Mark that confirmation `AWAITING_HUMAN`.
+- Verifik supports sandbox mode via OAuth 2.1 (`mcp:sandbox` scope or sandbox-enabled account settings) and does not use static public keys—never invent a `vk_test_` or `sk_test_` key. Before running live billable calls, confirm with the person and set a credit cap. Mark that confirmation `AWAITING_HUMAN`.
 - If Verifik MCP tools are connected (names start with `verifik_` or a country, such as `colombia_`), call `verifik_list_catalog` and `verifik_get_feature` before writing code. Both are free. Use them to pick the endpoint, read the schema, and read the credit cost. Never invent a path or a price.
 - API reference: https://docs.verifik.co. A machine-readable `llms.txt` index is not published yet. Do not guess a URL under that host. Only call endpoints listed in the catalog response or in this prompt.
 
@@ -23,7 +23,7 @@ Add Verifik identity verification (Latin American government-source lookups, bio
    - Peru DNI: `GET /v3/pe/cedula` (`peru_identity_lookup_v3`).
    - Mexico CURP: `GET /v2/mx/curp` (`mexico_identity_lookup`).
    - Chile RUN: `GET /v2/cl/cedula` (`chile_api_identity_lookup`).
-   - Vehicles: Colombia RUNT `GET /v2/co/runt/vehiculo`; Peru SOAT `peru_api_vehicle_soat`.
+   - Vehicles: Colombia official vehicle registry (`colombia_api_vehicle`, look up the exact path and schema via `verifik_get_feature`); Peru SOAT (`peru_api_vehicle_soat`).
    - Selfie and document: `POST /v2/face-recognition/liveness` and the document-liveness tool. Send images as base64 or `https://` URLs, never `http://`.
    - Hosted smartCHECK / smartENROLL sessions and webhooks are not MCP tools yet. Do not invent those routes. If the person wants a hosted flow, stop and mark it `AWAITING_HUMAN`.
 3. Implement a small slice: one backend route that calls Verifik, one status or result route, and typed result mapping. Never call Verifik from the browser.
@@ -40,7 +40,7 @@ Agrega verificación de identidad de Verifik (consultas a fuentes oficiales de L
 
 - API REST: `https://api.verifik.co`. Envía `Authorization: Bearer $VERIFIK_API_KEY`.
 - Lee la llave desde el almacén de secretos del runtime. No la escribas en el código, no la imprimas y no la subas al repositorio.
-- Verifik todavía no publica una llave sandbox. No inventes una llave `vk_test_` ni `sk_test_`. Hasta que exista un sandbox, usa una llave de producción solo después de que la persona lo confirme y defina un tope de créditos. Márcalo como `AWAITING_HUMAN`.
+- Verifik soporta modo sandbox mediante OAuth 2.1 (alcance `mcp:sandbox` o cuentas configuradas en sandbox) y no usa llaves públicas estáticas—nunca inventes una llave `vk_test_` ni `sk_test_`. Antes de ejecutar llamadas de producción con costo, confírmalo con la persona y define un tope de créditos. Márcalo como `AWAITING_HUMAN`.
 - Si hay herramientas MCP de Verifik (nombres que empiezan por `verifik_` o por un país, como `colombia_`), llama `verifik_list_catalog` y `verifik_get_feature` antes de escribir código. Son gratis. Úsalas para elegir el endpoint, leer el esquema y leer el costo en créditos. No inventes rutas ni precios.
 - Referencia: https://docs.verifik.co. El índice `llms.txt` todavía no está publicado. No adivines una URL en ese sitio. Solo llama endpoints que devuelva el catálogo o que estén en este prompt.
 
@@ -52,7 +52,7 @@ Agrega verificación de identidad de Verifik (consultas a fuentes oficiales de L
    - DNI de Perú: `GET /v3/pe/cedula` (`peru_identity_lookup_v3`).
    - CURP de México: `GET /v2/mx/curp` (`mexico_identity_lookup`).
    - RUN de Chile: `GET /v2/cl/cedula` (`chile_api_identity_lookup`).
-   - Vehículos: RUNT Colombia `GET /v2/co/runt/vehiculo`; SOAT Perú `peru_api_vehicle_soat`.
+   - Vehículos: registro oficial vehicular de Colombia (`colombia_api_vehicle`, consulta la ruta exacta y el esquema con `verifik_get_feature`); SOAT Perú (`peru_api_vehicle_soat`).
    - Selfie y documento: `POST /v2/face-recognition/liveness` y la herramienta de document liveness. Envía imágenes en base64 o por URL `https://`, nunca `http://`.
    - Las sesiones smartCHECK / smartENROLL y los webhooks todavía no son herramientas MCP. No inventes esas rutas. Si la persona quiere un flujo alojado, detente y márcalo `AWAITING_HUMAN`.
 3. Implementa un corte pequeño: una ruta de backend que llama a Verifik, una ruta de estado o resultado, y un mapeo tipado. Nunca llames a Verifik desde el navegador.
