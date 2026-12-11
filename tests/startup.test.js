@@ -14,6 +14,8 @@ const {
 	REPORTS_TOOL_DEFINITIONS,
 	REPORTS_APP_TOOL_DEFINITIONS,
 } = require("../lib/reports-tools");
+const { CURATED_TOOL_DEFINITIONS } = require("../lib/curated-tools");
+const { WORKBENCH_TOOL_DEFINITIONS } = require("../lib/workbench-app");
 
 const ENV_KEYS = [
 	"VERIFIK_API_TOKEN",
@@ -173,6 +175,8 @@ describe("startup and catalog fallback", { concurrency: false }, () => {
 			"colombia_api_identity_lookup",
 			"verifik_get_feature",
 			"verifik_list_catalog",
+			...WORKBENCH_TOOL_DEFINITIONS.map((tool) => tool.name),
+			...CURATED_TOOL_DEFINITIONS.map((tool) => tool.name),
 			...REPORTS_TOOL_DEFINITIONS.map((tool) => tool.name),
 			...REPORTS_APP_TOOL_DEFINITIONS.map((tool) => tool.name),
 		].sort();
