@@ -485,6 +485,25 @@ describe("platform domain MCP toolsets (SmartEnroll, SmartScan, Webhooks, Fleet/
 		assert.equal(reportsB2cEvent.event.pipeline, "reports_b2c_v3");
 		assert.equal(reportsB2cEvent.event.fullType, "order.completed");
 
+		// 7b. 7-locale docsUrl & aiMirrorUrl routing (fr, pt, ko, ja, zh)
+		for (const loc of ["fr", "pt", "ko", "ja", "zh"]) {
+			const localized = parseTool(
+				await client.callTool({
+					name: "verifik_describe_webhook_event",
+					arguments: { eventType: "onboarding_document_liveness_failed", lang: loc },
+				})
+			);
+			assert.equal(localized.ok, true);
+			assert.equal(
+				localized.event.docsUrl,
+				`https://docs.verifik.co/verifik-${loc}/resources/webhooks/events/onboarding-document-liveness-failed`
+			);
+			assert.equal(
+				localized.event.aiMirrorUrl,
+				`https://docs.verifik.co/verifik-${loc}/resources/webhooks/events/onboarding-document-liveness-failed.md`
+			);
+		}
+
 		// 8. Unknown event returns not_found with top 5 closest suggestions
 		const unknown = parseTool(
 			await client.callTool({
