@@ -13,6 +13,7 @@ const { buildServer } = require("../lib/mcp-server");
 const { CatalogCache, loadSnapshotCatalogState } = require("../lib/catalog");
 const { formatProxyResult } = require("../lib/proxy");
 const { handleListCatalog, handleGetFeature } = require("../lib/meta-tools");
+const { handleWebhookToolCall, loadWebhookEventsCatalog } = require("../lib/webhook-tools");
 
 const collectStrings = (value, out = [], skipKeys = new Set()) => {
 	if (typeof value === "string") {
@@ -176,5 +177,53 @@ describe("universal confidentiality scrubbing", () => {
 		const checked = scrubConfidentialValue({ storage: { provider: "cloud" }, provider: "openai" });
 		assert.equal(checked.storage.provider, "cloud");
 		assert.equal("provider" in checked, false);
+	});
+
+	it("emits zero restricted confidentiality leaks across all 84 webhook catalog events and verifik_describe_webhook_event outputs", async () => {
+		const catalog = loadWebhookEventsCatalog();
+		assert.equal(catalog.events.length, 84, `Expected 84 webhook events, got ${catalog.events.length}`);
+
+		const catalogLeaks = [];
+		for (const event of catalog.events) {
+			for (const text of collectStrings(event)) {
+				if (containsRestrictedSource(text)) {
+					catalogLeaks.push({ id: event.id, text: text.slice(0, 140) });
+				}
+			}
+		}
+		assert.deepEqual(
+			catalogLeaks,
+			[],
+			`Restricted terms leaked in data/webhook-events-catalog.json: ${JSON.stringify(catalogLeaks.slice(0, 5))}`
+		);
+
+		const offlineConfig = { apiBase: "https://api.verifik.co", readOnly: true };
+		const outputLeaks = [];
+		for (const lang of ["en", "es"]) {
+			const listRes = await handleWebhookToolCall("verifik_list_webhook_event_types", { lang }, offlineConfig);
+			for (const text of collectStrings(listRes.structuredContent)) {
+				if (containsRestrictedSource(text)) {
+					outputLeaks.push({ tool: "verifik_list_webhook_event_types", lang, text: text.slice(0, 140) });
+				}
+			}
+			for (const event of catalog.events) {
+				const descRes = await handleWebhookToolCall(
+					"verifik_describe_webhook_event",
+					{ eventType: event.id, lang },
+					offlineConfig
+				);
+				assert.equal(descRes.structuredContent.ok, true, `Failed to describe ${event.id} (${lang})`);
+				for (const text of collectStrings(descRes.structuredContent)) {
+					if (containsRestrictedSource(text)) {
+						outputLeaks.push({ tool: "verifik_describe_webhook_event", id: event.id, lang, text: text.slice(0, 140) });
+					}
+				}
+			}
+		}
+		assert.deepEqual(
+			outputLeaks,
+			[],
+			`Restricted terms leaked in webhook introspection tool outputs: ${JSON.stringify(outputLeaks.slice(0, 5))}`
+		);
 	});
 });

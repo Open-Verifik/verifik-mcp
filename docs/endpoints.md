@@ -1,6 +1,6 @@
 # Verifik MCP tool & endpoint catalog
 
-Generated from built-in toolsets (66 tools) and `data/catalog-snapshot.json` (184 non-legacy AppFeature endpoints).
+Generated from built-in toolsets (68 tools) and `data/catalog-snapshot.json` (184 non-legacy AppFeature endpoints).
 Regenerate with:
 
 ```bash
@@ -63,7 +63,7 @@ Prices in the AppFeature catalog tables are per successful API call (USD credits
 | `verifik_get_document_liveness` | Read-only | Retrieve a single Document Liveness & Forensics record by ID, including screen replay, printed copy, portrait substitution, and digital manipulation scores. Free: does not charge credits. |
 | `verifik_delete_document_liveness` | Destructive (`confirm: true`) | Permanently delete a stored Document Liveness record by ID. Destructive: requires confirm: true. |
 
-### Core Webhooks & Delivery Logs Tools (10)
+### Core Webhooks & Delivery Logs Tools (12)
 
 | Tool | Access | Description |
 | --- | --- | --- |
@@ -77,6 +77,8 @@ Prices in the AppFeature catalog tables are per successful API call (USD credits
 | `verifik_list_webhook_events` | Read-only | List core webhook delivery logs filtered by webhook, projectFlow, appRegistration, event type, or delivery status. Free: does not charge credits. |
 | `verifik_get_webhook_event` | Read-only | Retrieve a single webhook delivery event by ID, including payload, HTTP status, latency, and all retry attempts (`allSameEvents=true`). Free: does not charge credits. |
 | `verifik_resend_webhook_event` | Write | Manually resend a failed or historical webhook delivery event synchronously and inspect the delivery result. |
+| `verifik_list_webhook_event_types` | Read-only | Browse and search the canonical offline catalog of all Verifik webhook event types across Core Platform (core_v2), SmartAccess Auth (smart_access_v3), and Reports B2C (reports_b2c_v3), including summaries, subscription wildcards, and terminal/retention flags. Free, offline-instant, and does not call the Verifik API. |
+| `verifik_describe_webhook_event` | Read-only | Inspect the complete machine-readable contract for any Verifik webhook event: trigger conditions, edge cases, HMAC-SHA256 signing & retry rules, sample HTTP headers, exact JSON payload, field-by-field schema, recommended handler actions, subscription patterns, and docs links. Accepts full type, unprefixed suffix, flow-prefixed name, or slug. Free, offline-instant, and does not call the Verifik API. |
 
 ### Unified Subscription Plans & SmartFleet Tools (5)
 

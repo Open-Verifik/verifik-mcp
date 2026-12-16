@@ -10,12 +10,13 @@ Use this skill when a user wants to integrate Verifik into their backend or fron
 ## 1. Inspect Exact Schemas Before Writing Code
 - Call `verifik_list_services` to confirm the exact `code`, HTTP `method`, `url`, and credit cost for every feature the user needs.
 - Call `verifik_get_feature` for each target code to verify exact required query/body fields and enum values instead of guessing parameter names.
+- Before writing any Verifik webhook receiver or handler, call `verifik_list_webhook_event_types` and `verifik_describe_webhook_event` (free, offline-instant) to inspect the exact event names, sample JSON payloads, HTTP headers, HMAC-SHA256 signing & retry rules, field breakdown, and recommended handler actions.
 - You can also read the bundled `integrate_verifik` MCP prompt (`prompts/get`) for full starter patterns.
 
 ## 2. SmartEnroll + HumanID, SmartScan & Webhooks Setup via MCP
 - **SmartEnroll & HumanID:** Use `verifik_create_project`, `verifik_seed_demo_project`, and `verifik_update_project_flow` to configure Step 2 `documents.documentLiveness`, biometric `liveness`, `humanAuthn` (`enabled`, `mode`, `outputFormat`, `tolerance`, `publicDataKeys`, `livenessAtCreation`), `storage.provider` (`ipfs`, `cloud`, or `none`), and `integrations.webhook`.
 - **SmartScan & OCR:** Prefer **Scan Agent** (`POST /v2/ocr/scan-agent`) and `POST /v2/ocr/scan-prompt` for new document extraction workflows, paired with `POST /v2/document-liveness` and `/v2/document-validations` history/review endpoints.
-- **Core Webhooks:** Use `verifik_create_webhook` (save the one-time `whsec_...` signing secret), `verifik_test_webhook` (pass `webhookId` to test signed deliveries with `X-Verifik-Signature`), `verifik_rotate_webhook_secret` (24-hour dual-signature zero-downtime rotation), and `verifik_list_webhook_events` / `verifik_resend_webhook_event` for delivery troubleshooting. Always verify `X-Verifik-Signature` (`t=<unix>,v1=<hex>`) against the raw JSON request body and deduplicate by `X-Verifik-Event-Id`.
+- **Core Webhooks:** First inspect exact event contracts with `verifik_list_webhook_event_types` and `verifik_describe_webhook_event` (covers Core Platform `core_v2`, SmartAccess `smart_access_v3`, and Reports B2C `reports_b2c_v3`). Then use `verifik_create_webhook` (save the one-time `whsec_...` signing secret), `verifik_test_webhook` (pass `webhookId` to test signed deliveries with `X-Verifik-Signature`), `verifik_rotate_webhook_secret` (24-hour dual-signature zero-downtime rotation), and `verifik_list_webhook_events` / `verifik_resend_webhook_event` for delivery troubleshooting. Always verify `X-Verifik-Signature` (`t=<unix>,v1=<hex>`) against the raw JSON request body and deduplicate by `X-Verifik-Event-Id`.
 
 ## 3. Authentication & Environments
 - Server-to-server REST calls authenticate with `Authorization: Bearer <VERIFIK_API_TOKEN>` against `https://api.verifik.co`.

@@ -198,7 +198,7 @@ describe("platform domain MCP toolsets (SmartEnroll, SmartScan, Webhooks, Fleet/
 			true
 		);
 
-		// --- Core Webhooks (10 tools) ---
+		// --- Core Webhooks (12 tools: 10 API + 2 offline catalog introspection) ---
 		assert.equal(parseTool(await client.callTool({ name: "verifik_list_webhooks", arguments: { eventStatistics: 7 } })).ok, true);
 		assert.equal(parseTool(await client.callTool({ name: "verifik_get_webhook", arguments: { id: "wh_1" } })).data._id, "wh_1");
 		const createdWh = parseTool(
@@ -238,6 +238,21 @@ describe("platform domain MCP toolsets (SmartEnroll, SmartScan, Webhooks, Fleet/
 		assert.equal(parseTool(await client.callTool({ name: "verifik_get_webhook_event", arguments: { id: "whe_1" } })).data.attempts, 2);
 		assert.equal(parseTool(await client.callTool({ name: "verifik_resend_webhook_event", arguments: { id: "whe_1" } })).data.resent, true);
 
+		const apiCallsBeforeIntrospection = calls.length;
+		const listedTypes = parseTool(await client.callTool({ name: "verifik_list_webhook_event_types", arguments: {} }));
+		assert.equal(listedTypes.ok, true);
+		assert.equal(listedTypes.count, 84);
+		assert.equal(listedTypes.totalCatalogEvents, 84);
+		const described = parseTool(
+			await client.callTool({
+				name: "verifik_describe_webhook_event",
+				arguments: { eventType: "onboarding_document_liveness_failed" },
+			})
+		);
+		assert.equal(described.ok, true);
+		assert.equal(described.event.fullType, "onboarding_document_liveness_failed");
+		assert.equal(calls.length, apiCallsBeforeIntrospection, "Introspection tools must be offline-instant with zero HTTP calls");
+
 		// --- Unified Plans & SmartFleet (5 tools) ---
 		assert.equal(parseTool(await client.callTool({ name: "verifik_list_subscription_plans", arguments: {} })).data[0].name, "SmartPlus");
 		assert.equal(parseTool(await client.callTool({ name: "verifik_get_my_subscription", arguments: { status: "active" } })).ok, true);
@@ -263,8 +278,17 @@ describe("platform domain MCP toolsets (SmartEnroll, SmartScan, Webhooks, Fleet/
 		assert.ok(names.includes("verifik_list_projects"));
 		assert.ok(names.includes("verifik_list_document_scans"));
 		assert.ok(names.includes("verifik_list_webhooks"));
+		assert.ok(names.includes("verifik_list_webhook_event_types"));
+		assert.ok(names.includes("verifik_describe_webhook_event"));
 		assert.ok(names.includes("verifik_list_subscription_plans"));
 		assert.ok(names.includes("verifik_fleet_list_assets"));
+
+		const roTypes = parseTool(
+			await client.callTool({ name: "verifik_list_webhook_event_types", arguments: { pipeline: "smart_access_v3" } })
+		);
+		assert.equal(roTypes.ok, true);
+		assert.ok(roTypes.count > 0);
+		assert.ok(roTypes.events.every((event) => event.pipeline === "smart_access_v3"));
 
 		assert.equal(names.includes("verifik_create_project"), false);
 		assert.equal(names.includes("verifik_update_project_flow"), false);
@@ -277,6 +301,207 @@ describe("platform domain MCP toolsets (SmartEnroll, SmartScan, Webhooks, Fleet/
 		);
 		assert.equal(refused.error.code, "ReadOnlyMode");
 
+		await client.close();
+	});
+
+	it("supports offline webhook event catalog filtering, smart resolution, Spanish localization, and unknown-event suggestions", async () => {
+		delete process.env.VERIFIK_API_TOKEN;
+		let fetchCalls = 0;
+		global.fetch = async (url) => {
+			fetchCalls += 1;
+			throw new Error(`Offline webhook introspection tools should never fetch: ${url}`);
+		};
+
+		const { server } = await createApp({ log: () => {} });
+		const client = await connectClient(server);
+
+		// Verify annotations on both introspection tools
+		const tools = (await client.listTools()).tools;
+		for (const name of ["verifik_list_webhook_event_types", "verifik_describe_webhook_event"]) {
+			const tool = tools.find((item) => item.name === name);
+			assert.ok(tool, `Expected ${name} to be listed`);
+			assert.equal(tool.annotations.readOnlyHint, true);
+			assert.equal(tool.annotations.idempotentHint, true);
+			assert.equal(tool.annotations.openWorldHint, false);
+			assert.equal(tool.annotations.destructiveHint, false);
+		}
+
+		// 1. All catalog events
+		const all = parseTool(await client.callTool({ name: "verifik_list_webhook_event_types", arguments: {} }));
+		assert.equal(all.ok, true);
+		assert.equal(all.count, 84);
+		assert.equal(all.totalCatalogEvents, 84);
+
+		// 2. Filter by pipeline
+		const coreOnly = parseTool(
+			await client.callTool({ name: "verifik_list_webhook_event_types", arguments: { pipeline: "core_v2" } })
+		);
+		const smartAccessOnly = parseTool(
+			await client.callTool({ name: "verifik_list_webhook_event_types", arguments: { pipeline: "smart_access_v3" } })
+		);
+		const reportsB2cOnly = parseTool(
+			await client.callTool({ name: "verifik_list_webhook_event_types", arguments: { pipeline: "reports_b2c_v3" } })
+		);
+		assert.equal(coreOnly.count + smartAccessOnly.count + reportsB2cOnly.count, 84);
+		assert.ok(coreOnly.events.every((event) => event.pipeline === "core_v2"));
+		assert.ok(smartAccessOnly.events.every((event) => event.pipeline === "smart_access_v3"));
+		assert.ok(reportsB2cOnly.events.every((event) => event.pipeline === "reports_b2c_v3"));
+
+		// 3. Friendly "smart_enroll" domain prefix matches all smart_enroll* domains
+		const smartEnroll = parseTool(
+			await client.callTool({ name: "verifik_list_webhook_event_types", arguments: { domain: "smart_enroll" } })
+		);
+		const matchedDomains = new Set(smartEnroll.events.map((event) => event.domain));
+		assert.ok(smartEnroll.count > 20);
+		assert.ok(smartEnroll.events.every((event) => event.domain.startsWith("smart_enroll")));
+		assert.ok(matchedDomains.has("smart_enroll_registration"));
+		assert.ok(matchedDomains.has("smart_enroll_email"));
+		assert.ok(matchedDomains.has("smart_enroll_phone"));
+		assert.ok(matchedDomains.has("smart_enroll_documents"));
+
+		// Exact domain filter
+		const fleet = parseTool(
+			await client.callTool({ name: "verifik_list_webhook_event_types", arguments: { domain: "smart_fleet" } })
+		);
+		assert.equal(fleet.count, 10);
+		assert.ok(fleet.events.every((event) => event.domain === "smart_fleet"));
+
+		// 4. terminalOnly filter
+		const terminal = parseTool(
+			await client.callTool({ name: "verifik_list_webhook_event_types", arguments: { terminalOnly: true } })
+		);
+		assert.ok(terminal.count > 0 && terminal.count < 84);
+		assert.ok(terminal.events.every((event) => event.isTerminal === true));
+
+		// 5. Search filter (matches fields[].path as well as event metadata)
+		const byFieldPath = parseTool(
+			await client.callTool({
+				name: "verifik_list_webhook_event_types",
+				arguments: { search: "aggregatedScore" },
+			})
+		);
+		assert.ok(byFieldPath.count >= 2);
+		assert.ok(byFieldPath.events.some((event) => event.fullType === "onboarding_document_liveness_failed"));
+
+		// 6. Spanish localization (lang: "es")
+		const spanishList = parseTool(
+			await client.callTool({
+				name: "verifik_list_webhook_event_types",
+				arguments: { domain: "document_liveness", lang: "es" },
+			})
+		);
+		assert.equal(spanishList.ok, true);
+		assert.equal(spanishList.count, 2);
+		assert.match(spanishList.events[0].docsUrl, /^https:\/\/docs\.verifik\.co\/verifik-es\/resources\/webhooks\/eventos\//);
+
+		// 7. verifik_describe_webhook_event smart resolution across all forms & pipelines
+		const exactStep2 = parseTool(
+			await client.callTool({
+				name: "verifik_describe_webhook_event",
+				arguments: { eventType: "onboarding_document_liveness_failed" },
+			})
+		);
+		assert.equal(exactStep2.ok, true);
+		assert.equal(exactStep2.event.id, "onboarding-document-liveness-failed");
+		assert.equal(exactStep2.event.flowPrefixed, true);
+		assert.equal(exactStep2.event.pipeline, "core_v2");
+		assert.ok(Array.isArray(exactStep2.event.fields) && exactStep2.event.fields.length > 0);
+		assert.ok(exactStep2.event.sampleHeaders["X-Verifik-Signature"]);
+		assert.equal(exactStep2.event.samplePayload.type, "onboarding_document_liveness_failed");
+		assert.equal(typeof exactStep2.event.howDelivered.signing, "string");
+		assert.equal(typeof exactStep2.event.howDelivered.retryPolicy, "string");
+		assert.match(exactStep2.event.docsUrl, /^https:\/\/docs\.verifik\.co\/resources\/webhooks\/events\/onboarding-document-liveness-failed$/);
+		assert.match(exactStep2.event.aiMirrorUrl, /\.md$/);
+
+		const standaloneLiveness = parseTool(
+			await client.callTool({
+				name: "verifik_describe_webhook_event",
+				arguments: { eventType: "document_liveness_failed" },
+			})
+		);
+		assert.equal(standaloneLiveness.ok, true);
+		assert.equal(standaloneLiveness.event.id, "document-liveness-failed");
+		assert.equal(standaloneLiveness.event.flowPrefixed, false);
+
+		// Suffix resolution
+		const bySuffix = parseTool(
+			await client.callTool({
+				name: "verifik_describe_webhook_event",
+				arguments: { eventType: "app_registration_completed" },
+			})
+		);
+		assert.equal(bySuffix.ok, true);
+		assert.equal(bySuffix.event.fullType, "onboarding_app_registration_completed");
+		assert.equal(bySuffix.event.isTerminal, true);
+
+		// Alternate flow prefix stripping (login_ and smartlink_)
+		const byLoginPrefix = parseTool(
+			await client.callTool({
+				name: "verifik_describe_webhook_event",
+				arguments: { eventType: "login_app_registration_completed" },
+			})
+		);
+		assert.equal(byLoginPrefix.ok, true);
+		assert.equal(byLoginPrefix.event.fullType, "onboarding_app_registration_completed");
+
+		const bySmartlinkPrefix = parseTool(
+			await client.callTool({
+				name: "verifik_describe_webhook_event",
+				arguments: { eventType: "smartlink_document_liveness_failed" },
+			})
+		);
+		assert.equal(bySmartlinkPrefix.ok, true);
+		assert.equal(bySmartlinkPrefix.event.id, "onboarding-document-liveness-failed");
+
+		// SmartFleet, SmartAccess auth.*, and Reports B2C order.*
+		const fleetEvent = parseTool(
+			await client.callTool({
+				name: "verifik_describe_webhook_event",
+				arguments: { eventType: "fleet_alert_soat_expired" },
+			})
+		);
+		assert.equal(fleetEvent.ok, true);
+		assert.equal(fleetEvent.event.domain, "smart_fleet");
+
+		const smartAccessEvent = parseTool(
+			await client.callTool({
+				name: "verifik_describe_webhook_event",
+				arguments: { eventType: "auth.login.succeeded", lang: "es" },
+			})
+		);
+		assert.equal(smartAccessEvent.ok, true);
+		assert.equal(smartAccessEvent.event.pipeline, "smart_access_v3");
+		assert.equal(smartAccessEvent.event.fullType, "auth.login.succeeded");
+		assert.match(smartAccessEvent.event.docsUrl, /\/verifik-es\/resources\/webhooks\/eventos\//);
+		assert.match(smartAccessEvent.event.aiMirrorUrl, /\/verifik-es\/resources\/webhooks\/eventos\/.*\.md$/);
+
+		const reportsB2cEvent = parseTool(
+			await client.callTool({
+				name: "verifik_describe_webhook_event",
+				arguments: { eventType: "order.completed" },
+			})
+		);
+		assert.equal(reportsB2cEvent.ok, true);
+		assert.equal(reportsB2cEvent.event.pipeline, "reports_b2c_v3");
+		assert.equal(reportsB2cEvent.event.fullType, "order.completed");
+
+		// 8. Unknown event returns not_found with top 5 closest suggestions
+		const unknown = parseTool(
+			await client.callTool({
+				name: "verifik_describe_webhook_event",
+				arguments: { eventType: "onboarding_document_livness_faild" },
+			})
+		);
+		assert.equal(unknown.ok, false);
+		assert.equal(unknown.error.code, "not_found");
+		assert.ok(Array.isArray(unknown.suggestions));
+		assert.equal(unknown.suggestions.length, 5);
+		assert.ok(
+			unknown.suggestions.includes("onboarding_document_liveness_failed") ||
+				unknown.suggestions.includes("document_liveness_failed")
+		);
+
+		assert.equal(fetchCalls, 0, "Expected zero outbound HTTP requests for offline webhook introspection tools");
 		await client.close();
 	});
 });
