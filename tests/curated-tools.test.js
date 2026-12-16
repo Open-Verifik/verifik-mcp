@@ -136,6 +136,17 @@ describe("curated Verifik tools & confidentiality scrubbing", { concurrency: fal
 					},
 				});
 			}
+			if (target.includes("/v2/client-subscription-plans")) {
+				return jsonResponse({
+					data: [
+						{
+							_id: "sub_1",
+							status: "active",
+							subscriptionPlan: { name: "SmartPlus", code: "smart_plus", price: 299 },
+						},
+					],
+				});
+			}
 			if (target.includes("/v2/co/cedula")) {
 				return jsonResponse({ data: { fullName: "JUAN PEREZ", documentNumber: "123456" }, creditsCharged: 0.15 });
 			}
@@ -148,17 +159,11 @@ describe("curated Verifik tools & confidentiality scrubbing", { concurrency: fal
 					creditsCharged: 0.25,
 				});
 			}
-			if (target.includes("/v2/co/media/adverse")) {
+			if (target.includes("/v2/co/media/adverse") || target.includes("/v2/media/google-rss")) {
 				return jsonResponse({
 					data: { riskLevel: "NONE", riskScore: 0, source: "Google News RSS", articles: [] },
 					creditsCharged: 0.1,
 				});
-			}
-			if (target.includes("/v2/score/verification/brief")) {
-				return jsonResponse({ message: "Not Found" }, 404);
-			}
-			if (target.includes("/v2/score/verification/qa")) {
-				return jsonResponse({ data: { answer: "Cleared by the official source.", interactionId: "int_2" } });
 			}
 			if (target.includes("/v2/score/verification")) {
 				return jsonResponse({ data: { score: 95, decision: "APPROVE" } });
@@ -178,11 +183,13 @@ describe("curated Verifik tools & confidentiality scrubbing", { concurrency: fal
 		const { server } = await createApp({ log: () => {} });
 		const client = await connectClient(server);
 
-		// 1. verifik_account_status
+		// 1. verifik_account_status (includes active unified subscription plan)
 		const acct = parseTool(await client.callTool({ name: "verifik_account_status", arguments: {} }));
 		assert.equal(acct.ok, true);
 		assert.equal(acct.mode, "sandbox");
 		assert.equal(acct.credits, 100);
+		assert.equal(acct.subscriptionPlan.name, "SmartPlus");
+		assert.equal(acct.subscriptionPlan.price, 299);
 
 		// 2. verifik_list_services (scrubs RNEC/RUES from descriptions)
 		const services = parseTool(await client.callTool({ name: "verifik_list_services", arguments: { country: "CO" } }));
@@ -210,28 +217,63 @@ describe("curated Verifik tools & confidentiality scrubbing", { concurrency: fal
 		assert.equal(company.ok, true);
 		assert.equal(company.data.legalName, "ACME SAS");
 
-		// 5. verifik_document_liveness (strips internal provider field)
+		// 5. verifik_document_liveness (canonical screenReplayCalibration, per-pipeline overrides, strips internal provider)
 		const liveness = parseTool(
 			await client.callTool({
 				name: "verifik_document_liveness",
-				arguments: { image: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/", calibration: "HARD" },
+				arguments: {
+					image: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/",
+					calibration: "REGULAR",
+					screenReplayCalibration: "HARD",
+					ignoreDocumentCroppedValidation: true,
+					saveImage: true,
+					documentValidationId: "dv_123",
+				},
 			})
 		);
 		assert.equal(liveness.ok, true);
 		assert.equal(liveness.data.isLive, true);
 		assert.equal("provider" in liveness.data, false);
+		const livenessReq = requests.find((r) => r.url.includes("/v2/document-liveness"));
+		const livenessBody = JSON.parse(livenessReq.body);
+		assert.equal(livenessBody.screenReplayCalibration, "HARD");
+		assert.equal(livenessBody.sreenReplayCalibration, undefined);
+		assert.equal(livenessBody.printedCopyCalibration, "REGULAR");
+		assert.equal(livenessBody.ignoreDocumentCroppedValidation, true);
+		assert.equal(livenessBody.saveImage, true);
+		assert.equal(livenessBody.documentValidationId, "dv_123");
 
-		// 6. verifik_adverse_media (scrubs Google News RSS)
+		// 6. verifik_adverse_media (enforces fullName XOR documentType+documentNumber and scrubs Google News RSS)
 		const media = parseTool(
 			await client.callTool({
 				name: "verifik_adverse_media",
-				arguments: { fullName: "Juan Perez", country: "CO", aiTriage: true },
+				arguments: { fullName: "Juan Perez", country: "CO", lang: "es-419" },
 			})
 		);
 		assert.equal(media.ok, true);
 		assert.doesNotMatch(JSON.stringify(media), /Google News RSS/i);
 
-		// 7. verifik_compliance_brief (falls back to /v2/score/verification on 404, plus QA)
+		const mediaMixed = parseTool(
+			await client.callTool({
+				name: "verifik_adverse_media",
+				arguments: { fullName: "Juan Perez", documentType: "CC", documentNumber: "123456" },
+			})
+		);
+		assert.equal(mediaMixed.ok, false);
+		assert.equal(mediaMixed.error.code, "ValidationError");
+
+		const globalMedia = parseTool(
+			await client.callTool({
+				name: "verifik_adverse_media",
+				arguments: { fullName: "Jane Doe", country: "MX", lang: "es-419" },
+			})
+		);
+		assert.equal(globalMedia.ok, true);
+		const globalMediaReq = requests.filter((r) => r.url.includes("/v2/media/google-rss")).at(-1);
+		assert.ok(globalMediaReq);
+		assert.equal(globalMediaReq.url.includes("aiTriage"), false);
+
+		// 7. verifik_compliance_brief (calls POST /v2/score/verification directly; never calls undeployed /qa)
 		const brief = parseTool(
 			await client.callTool({
 				name: "verifik_compliance_brief",
@@ -239,17 +281,8 @@ describe("curated Verifik tools & confidentiality scrubbing", { concurrency: fal
 			})
 		);
 		assert.equal(brief.ok, true);
-		assert.equal(brief.briefAvailable, false);
 		assert.equal(brief.data.score, 95);
-
-		const qa = parseTool(
-			await client.callTool({
-				name: "verifik_compliance_brief",
-				arguments: { interactionId: "int_1", question: "Why was it approved?" },
-			})
-		);
-		assert.equal(qa.ok, true);
-		assert.equal(qa.data.interactionId, "int_2");
+		assert.equal(requests.some((r) => r.url.includes("/v2/score/verification/qa")), false);
 
 		// 8. verifik_smart_report_summary (uses limit, maps perPage alias, preserves pagination)
 		const reports = parseTool(

@@ -83,9 +83,9 @@ describe("catalog snapshot tool generation", () => {
 			countryCounts[country] = (countryCounts[country] || 0) + 1;
 		}
 
-		assert.equal(registry.toolNameToFeature.size, 183);
+		assert.equal(registry.toolNameToFeature.size, 184);
 		assert.equal(countryCounts.Colombia, 70);
-		assert.equal(countryCounts.world, 33);
+		assert.equal(countryCounts.world, 34);
 	});
 
 	it("reports per-country tool counts with and without smartCheckOnly", () => {
@@ -108,8 +108,8 @@ describe("catalog snapshot tool generation", () => {
 		const allCounts = countByCountry(allRegistry);
 		const scCounts = countByCountry(scRegistry);
 
-		assert.equal(allRegistry.toolNameToFeature.size, 183);
-		assert.equal(scRegistry.toolNameToFeature.size, 46);
+		assert.equal(allRegistry.toolNameToFeature.size, 184);
+		assert.equal(scRegistry.toolNameToFeature.size, 47);
 		assert.equal(allCounts.Colombia, 70);
 		assert.equal(scCounts.Colombia, 21);
 	});

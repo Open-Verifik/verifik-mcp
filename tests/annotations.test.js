@@ -14,6 +14,10 @@ const {
 } = require("../lib/reports-tools");
 const { CURATED_TOOL_DEFINITIONS } = require("../lib/curated-tools");
 const { WORKBENCH_TOOL_DEFINITIONS } = require("../lib/workbench-app");
+const { SMARTENROLL_TOOL_DEFINITIONS } = require("../lib/smartenroll-tools");
+const { SMARTSCAN_TOOL_DEFINITIONS } = require("../lib/smartscan-tools");
+const { WEBHOOK_TOOL_DEFINITIONS } = require("../lib/webhook-tools");
+const { FLEET_PLANS_TOOL_DEFINITIONS } = require("../lib/fleet-plans-tools");
 
 const ENV_KEYS = ["VERIFIK_API_TOKEN", "VERIFIK_MCP_READ_ONLY", "VERIFIK_MCP_CODES"];
 
@@ -92,6 +96,10 @@ describe("tool annotations and read-only mode", { concurrency: false }, () => {
 			META_TOOL_DEFINITIONS.length +
 			WORKBENCH_TOOL_DEFINITIONS.length +
 			CURATED_TOOL_DEFINITIONS.length +
+			SMARTENROLL_TOOL_DEFINITIONS.length +
+			SMARTSCAN_TOOL_DEFINITIONS.length +
+			WEBHOOK_TOOL_DEFINITIONS.length +
+			FLEET_PLANS_TOOL_DEFINITIONS.length +
 			REPORTS_TOOL_DEFINITIONS.length +
 			REPORTS_APP_TOOL_DEFINITIONS.length +
 			3;

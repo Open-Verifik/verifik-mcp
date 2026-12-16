@@ -73,22 +73,26 @@ The server speaks MCP over stdio and reports its name as `verifik`. Point any MC
 
 ### Hosted (`https://mcp.verifik.co/mcp`)
 
-Claude Code, Cursor, and VS Code can connect to the hosted Streamable HTTP server. The token is a request header, not an environment variable on the server:
+Any remote-capable MCP client (Claude Code, Claude Desktop / claude.ai, ChatGPT, Antigravity, Cursor, VS Code, Codex, Zed) can connect to the hosted Streamable HTTP server using **OAuth 2.1 PKCE browser sign-in** (with Dynamic Client Registration via `/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server`, scopes `mcp:read`, `mcp:verify`, `mcp:sandbox`) or an API token header (`Authorization: Bearer <token>` or `x-api-key: <token>`):
 
 ```bash
+# Option A: OAuth 2.1 browser sign-in
+claude mcp add --transport http verifik https://mcp.verifik.co/mcp
+
+# Option B: Direct API token header (supports per-request filters like ?country=CO&read_only=1)
 claude mcp add --transport http verifik https://mcp.verifik.co/mcp \
   --header "Authorization: Bearer $VERIFIK_API_TOKEN"
 ```
 
-`GET /healthz` is public. `/mcp` returns HTTP 401 when the token is missing or rejected. Until OAuth exists, every hosted request needs an `Authorization: Bearer` header. There is no browser sign-in on this URL. Run the same process yourself with `npm run start:http` or the included `Dockerfile`. Environment variables, CORS, rate limits, and the log format are in [docs/hosted.md](docs/hosted.md). Client snippets: [Claude Code](docs/clients/claude-code.md), [Cursor](docs/clients/cursor.md), [VS Code](docs/clients/vscode.md).
+`GET /healthz` is public. `/mcp` returns HTTP 401 with a `WWW-Authenticate` OAuth discovery header when unauthenticated. Per-request query parameters (`?read_only=1`, `?country=`, `?base_category=`, `?codes=`, `?smartcheck_only=1`) and matching `x-verifik-*` headers slice the tenant catalog per request. Run the same process yourself with `npm run start:http` or the included `Dockerfile`. Environment variables, OAuth settings, CORS, rate limits, and the log format are in [docs/hosted.md](docs/hosted.md). Client snippets: [Claude Code](docs/clients/claude-code.md), [Claude Desktop](docs/clients/claude-desktop.md), [ChatGPT](docs/clients/chatgpt.md), [Cursor](docs/clients/cursor.md), [VS Code](docs/clients/vscode.md).
 
 ## Integrate in 5 minutes
 
-1. Create a token in [Smart-Agent](https://ai.verifik.co) → **Settings → API Tokens**.
-2. Run one cédula call, or connect the MCP server and call `colombia_api_identity_lookup`.
+1. Connect via **OAuth 2.1 browser sign-in** at `https://mcp.verifik.co/mcp` or create a token in [Smart-Agent](https://ai.verifik.co) → **Settings → API Tokens**.
+2. Call `verifik_account_status` (free), then run a check such as `verifik_verify_citizen` or `colombia_api_identity_lookup`.
 3. The full walkthrough is [docs/quickstart.md](docs/quickstart.md).
 
-Install pages: [Claude Code](docs/clients/claude-code.md), [Claude Desktop](docs/clients/claude-desktop.md), [Cursor](docs/clients/cursor.md) (includes an Add to Cursor link), [VS Code](docs/clients/vscode.md), [Windsurf](docs/clients/windsurf.md), [Codex](docs/clients/codex.md), [Zed](docs/clients/zed.md). [ChatGPT](docs/clients/chatgpt.md) needs a browser sign-in, which this server does not provide yet. Claude Code, Cursor, and VS Code connect to `https://mcp.verifik.co/mcp` with an `Authorization: Bearer` header until OAuth exists.
+Install pages: [Claude Code](docs/clients/claude-code.md), [Claude Desktop](docs/clients/claude-desktop.md), [ChatGPT](docs/clients/chatgpt.md), [Cursor](docs/clients/cursor.md) (includes an Add to Cursor link), [VS Code](docs/clients/vscode.md), [Windsurf](docs/clients/windsurf.md), [Codex](docs/clients/codex.md), [Zed](docs/clients/zed.md), and the [Antigravity Plugin](docs/antigravity-plugin.md).
 
 Field shapes, document types, and synthetic examples are in [docs/field-formats.md](docs/field-formats.md).
 
@@ -124,7 +128,7 @@ A feature must have both `code` and `url`, and must not be marked `legacy`, to b
 
 ### Narrowing a large tool list
 
-The tool count depends on the account. The bundled snapshot (`data/catalog-snapshot.json`, generated 2026-10-08) has **183** non-legacy proxy tools, plus the 2 catalog helpers. A fully entitled production account listed **417** tools on 2026-11-19 (415 proxy tools plus `verifik_list_catalog` and `verifik_get_feature`). Some MCP clients struggle with large tool lists. Narrow what is registered at startup:
+The tool count depends on the account. The server ships **66 built-in tools** (2 meta helpers, 1 Workbench MCP App launcher, 8 curated verification tools, 13 SmartEnroll & HumanID tools, 8 SmartScan & Document Liveness tools, 10 Core Webhooks tools, 5 Unified Plans & SmartFleet tools, and 15 model-facing + 4 app-only Reports B2C tools) plus your live account AppFeature catalog (**184** non-legacy proxy endpoints in `data/catalog-snapshot.json`). Some MCP clients struggle with large tool lists. Narrow what is registered at startup (or per request on `/mcp` via `?country=`, `?base_category=`, `?codes=`, `?smartcheck_only=1`, `?read_only=1` and `x-verifik-*` headers):
 
 ```bash
 # Colombia only
@@ -139,7 +143,7 @@ VERIFIK_MCP_COUNTRY=CO,MX,world
 # SmartCheck subset only
 VERIFIK_MCP_SMARTCHECK_ONLY=true
 
-# Category filter (identity, transit, business, background_check, …)
+# Category filter (identity, company, transit, background_check, verification, OCR)
 VERIFIK_MCP_BASE_CATEGORY=identity,transit
 
 # Explicit feature codes
@@ -181,15 +185,27 @@ The catalog can optionally refresh in memory when `VERIFIK_MCP_CATALOG_REFRESH_M
 
 **New Verifik endpoints appear automatically** the next time the catalog loads — no package update required.
 
-### 6. Vehicle Reports (B2C) & MCP App (`lib/reports-tools.js`)
+### 6. Built-in Curated & Platform Domain Toolsets
 
-In addition to the dynamic catalog, the server registers **11 model-facing Reports B2C tools** (`reports_*`) targeting `/v3/reports-b2c/*` and an interactive **MCP App** view (`ui://reports/vehicle-report.html`, `mimeType: "text/html;profile=mcp-app"`):
+In addition to the dynamic AppFeature catalog, `@verifik/mcp` ships built-in first-class toolsets with MCP annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`), `confirm: true` guards on destructive operations, and universal confidentiality scrubbing:
+
+| Domain | Count | Tools |
+| --- | ---: | --- |
+| **Curated Verification & Workbench** (`lib/curated-tools.js`, `lib/workbench-app.js`) | 9 | `verifik_open_workbench` (`ui://verifik/workbench.html`), `verifik_account_status`, `verifik_list_services`, `verifik_verify_citizen`, `verifik_verify_company`, `verifik_document_liveness`, `verifik_adverse_media`, `verifik_compliance_brief`, `verifik_smart_report_summary` |
+| **SmartEnroll & HumanID** (`lib/smartenroll-tools.js`) | 13 | `verifik_list_projects`, `verifik_get_project`, `verifik_create_project`, `verifik_update_project`, `verifik_seed_demo_project`, `verifik_list_project_flows`, `verifik_get_project_flow`, `verifik_update_project_flow`, `verifik_list_app_registrations`, `verifik_get_app_registration`, `verifik_app_registration_stats`, `verifik_sync_app_registration`, `verifik_resend_enrollment_link` |
+| **SmartScan & Document Liveness** (`lib/smartscan-tools.js`) | 8 | `verifik_list_document_scans`, `verifik_document_scans_summary`, `verifik_get_document_scan`, `verifik_manual_verify_scan`, `verifik_manual_name_review`, `verifik_list_document_liveness`, `verifik_get_document_liveness`, `verifik_delete_document_liveness` (`confirm: true`) |
+| **Core Webhooks & Delivery Logs** (`lib/webhook-tools.js`) | 10 | `verifik_list_webhooks`, `verifik_get_webhook`, `verifik_create_webhook`, `verifik_update_webhook`, `verifik_delete_webhook` (`confirm: true`), `verifik_rotate_webhook_secret` (`confirm: true`), `verifik_test_webhook`, `verifik_list_webhook_events`, `verifik_get_webhook_event`, `verifik_resend_webhook_event` |
+| **Unified Plans & SmartFleet** (`lib/fleet-plans-tools.js`) | 5 | `verifik_list_subscription_plans`, `verifik_get_my_subscription`, `verifik_fleet_list_assets`, `verifik_fleet_list_alerts`, `verifik_fleet_list_watch_rules` |
+
+### 7. Vehicle Reports (B2C) & MCP App (`lib/reports-tools.js`)
+
+The server registers **15 model-facing + 4 app-only Reports B2C tools** (`reports_*`) targeting `/v3/reports-b2c/*` and an interactive **MCP App** view (`ui://reports/vehicle-report.html`, `mimeType: "text/html;profile=mcp-app"`):
 
 | Tool | Auth | Purpose |
 | --- | --- | --- |
 | `reports_list_products` | Public | List report products (`co_vehicle_basic`, `co_vehicle_full`), COP pricing, and included blocks |
 | `reports_list_packs` | Public | List prepaid multi-report credit packs and discounts |
-| `reports_preview_plate` | Public | Solve the SHA-256 Hashcash PoW challenge and preview plate availability in RUNT |
+| `reports_preview_plate` | Public | Solve the SHA-256 Hashcash PoW challenge and preview plate availability in the official vehicle registry |
 | `reports_get_sandbox_report` | Public · MCP App | Free deterministic sandbox report (`clean`, `warnings`, `alerts`) rendered in the MCP App UI |
 | `reports_generate_vehicle_report` | Bearer token · MCP App | Generate a live or sandbox report (`createdByChannel: "mcp"` injected automatically) |
 | `reports_get_order` | Bearer token · MCP App | Fetch order status, localized `composedReport`, PDF/share URLs, and verification hash |
@@ -198,46 +214,46 @@ In addition to the dynamic catalog, the server registers **11 model-facing Repor
 | `reports_create_share_link` | Bearer token | Create or regenerate a public shareable report URL |
 | `reports_list_vouchers` | Bearer token | Check prepaid voucher balances and recent ledger entries |
 | `reports_list_webhooks` | Bearer token | Inspect configured Reports B2C webhook endpoints and delivery status |
+| `reports_ask_support_qa` | Public or Bearer | Query the bilingual Reports Help Assistant with optional live order diagnostics |
+| `reports_create_support_ticket` | Bearer token | Open or escalate a Reports B2C support ticket |
+| `reports_list_support_tickets` | Bearer token | List support tickets on the authenticated account |
+| `reports_update_support_ticket` | Bearer token | Reply to or update an existing support ticket |
 
-- **Public tools in stdio**: `reports_list_products`, `reports_list_packs`, `reports_preview_plate`, and `reports_get_sandbox_report` work in stdio mode even without `VERIFIK_API_TOKEN`.
-- **MCP App UI (`ui://reports/vehicle-report.html`)**: Bundled with `@modelcontextprotocol/ext-apps` and `esbuild` into `lib/ui/vehicle-report.html` (`npm run build:ui`). Supports light/dark host themes, EN/ES switching, `VehicleDiagnosticSummary`, 6-card executive verdict strip, block tabs, audit trail, async order polling, and in-view PDF/share actions via app-only tools (`_meta.ui.visibility: ["app"]`).
+- **Public tools in stdio**: `reports_list_products`, `reports_list_packs`, `reports_preview_plate`, `reports_get_sandbox_report`, and `reports_ask_support_qa` work in stdio mode even without `VERIFIK_API_TOKEN`.
+- **MCP App UIs**: Both `ui://verifik/workbench.html` (`npm run build:workbench`) and `ui://reports/vehicle-report.html` (`npm run build:ui`) are bundled as single-file HTML assets with `@modelcontextprotocol/ext-apps` and `esbuild`.
 - **Result compaction**: Raw `composedReport.blocks[*].data` payloads are stripped automatically so `CallToolResult` stays within `VERIFIK_MCP_MAX_RESULT_CHARS` (`45000`) and under `1 MiB`.
 
 ## Response format
 
-MCP tool results are JSON text. Paid feature calls are wrapped so your assistant always sees the HTTP status and the Verifik body together:
+MCP tool results are structured JSON returned in both `content[0].text` and `structuredContent`. Successful tool calls use a consistent envelope:
 
 ```json
 {
+  "ok": true,
   "httpStatus": 200,
   "statusText": "OK",
   "durationMs": 312,
-  "request": {
-    "method": "GET",
-    "url": "https://api.verifik.co/v2/co/cedula?documentType=CC&documentNumber=1234567890"
-  },
-  "body": { }
+  "creditsCharged": 0.3,
+  "data": { }
 }
 ```
 
-### Verifik success envelope (`body` on HTTP 2xx)
-
-Successful Verifik API responses use a consistent envelope:
-
 | Field | Description |
 | --- | --- |
-| `data` | Main result — identity fields, vehicle record, background-check payload, etc. |
-| `signature` | Certification block: `message` (e.g. `"Certified by Verifik.co"`) and `dateTime` |
-| `id` | Short reference id for the certified response |
-| `billing` | Optional — present on some endpoints when dynamic pricing applies (`dynamicQueryApplied`, `chargedCredits`, etc.) |
+| `ok` | `true` for 2xx responses, `false` for validation or upstream errors |
+| `httpStatus` | HTTP status code returned by Verifik |
+| `statusText` | HTTP reason phrase (e.g. `"OK"`, `"Not Found"`) |
+| `durationMs` | Upstream round-trip duration in milliseconds |
+| `creditsCharged` | Optional — USD credits charged when returned by the endpoint |
+| `data` | Scrubbed verification or platform resource payload (`data` on 2xx; omitted on error) |
 
-The examples below show the **full MCP tool result** (wrapper + `body`). All names and document numbers are fictional.
+The examples below show representative **MCP tool results** (all names and document numbers are fictional).
 
 ---
 
 ### Example 1 — Colombian national ID (cédula)
 
-**Tool:** `colombia_api_identity_lookup` (or the sanitized name for `v2/co/cedula` in your catalog)
+**Tool:** `colombia_api_identity_lookup` (or `verifik_verify_citizen`)
 
 **Arguments:**
 
@@ -252,26 +268,17 @@ The examples below show the **full MCP tool result** (wrapper + `body`). All nam
 
 ```json
 {
+  "ok": true,
   "httpStatus": 200,
   "statusText": "OK",
   "durationMs": 284,
-  "request": {
-    "method": "GET",
-    "url": "https://api.verifik.co/v2/co/cedula?documentType=CC&documentNumber=1234567890"
-  },
-  "body": {
-    "data": {
-      "documentType": "CC",
-      "documentNumber": "1234567890",
-      "firstName": "María",
-      "lastName": "Gómez López",
-      "fullName": "María Gómez López"
-    },
-    "signature": {
-      "message": "Certified by Verifik.co",
-      "dateTime": "January 16, 2024 3:44 PM"
-    },
-    "id": "AB123"
+  "creditsCharged": 0.3,
+  "data": {
+    "documentType": "CC",
+    "documentNumber": "1234567890",
+    "firstName": "María",
+    "lastName": "Gómez López",
+    "fullName": "María Gómez López"
   }
 }
 ```
@@ -280,7 +287,7 @@ The examples below show the **full MCP tool result** (wrapper + `body`). All nam
 
 ### Example 2 — Peruvian DNI
 
-**Tool:** feature for `v3/pe/cedula`
+**Tool:** `peru_identity_lookup_v3`
 
 **Arguments:**
 
@@ -295,30 +302,21 @@ The examples below show the **full MCP tool result** (wrapper + `body`). All nam
 
 ```json
 {
+  "ok": true,
   "httpStatus": 200,
   "statusText": "OK",
   "durationMs": 410,
-  "request": {
-    "method": "GET",
-    "url": "https://api.verifik.co/v3/pe/cedula?documentType=DNI&documentNumber=87654321"
-  },
-  "body": {
-    "data": {
-      "documentType": "DNI",
-      "documentNumber": "87654321",
-      "firstName": "Carlos",
-      "lastName": "Vega Mendoza",
-      "fullName": "Carlos Vega Mendoza",
-      "dateOfBirth": "19-12-1995",
-      "civilStatus": "SOLTERO",
-      "sex": "M",
-      "address": "Av. Ejemplo 100"
-    },
-    "signature": {
-      "message": "Certified by Verifik.co",
-      "dateTime": "April 16, 2025 2:43 PM"
-    },
-    "id": "FHBCC"
+  "creditsCharged": 0.3,
+  "data": {
+    "documentType": "DNI",
+    "documentNumber": "87654321",
+    "firstName": "Carlos",
+    "lastName": "Vega Mendoza",
+    "fullName": "Carlos Vega Mendoza",
+    "dateOfBirth": "19-12-1995",
+    "civilStatus": "SOLTERO",
+    "sex": "M",
+    "address": "Av. Ejemplo 100"
   }
 }
 ```
@@ -327,7 +325,7 @@ The examples below show the **full MCP tool result** (wrapper + `body`). All nam
 
 ### Example 3 — Mexico CURP
 
-**Tool:** feature for `v2/mx/curp`
+**Tool:** `mexico_identity_lookup`
 
 **Arguments:**
 
@@ -342,28 +340,19 @@ The examples below show the **full MCP tool result** (wrapper + `body`). All nam
 
 ```json
 {
+  "ok": true,
   "httpStatus": 200,
   "statusText": "OK",
   "durationMs": 356,
-  "request": {
-    "method": "GET",
-    "url": "https://api.verifik.co/v2/mx/curp?documentType=CURP&documentNumber=GOML900101HDFRNS09"
-  },
-  "body": {
-    "data": {
-      "documentType": "CURP",
-      "documentNumber": "GOML900101HDFRNS09",
-      "firstName": "Luis",
-      "lastName": "Ramírez",
-      "fullName": "Luis Ramírez",
-      "dateOfBirth": "1990-01-01",
-      "nationality": "Mexican"
-    },
-    "signature": {
-      "message": "Certified by Verifik.co",
-      "dateTime": "January 16, 2024 3:44 PM"
-    },
-    "id": "MX001"
+  "creditsCharged": 0.3,
+  "data": {
+    "documentType": "CURP",
+    "documentNumber": "GOML900101HDFRNS09",
+    "firstName": "Luis",
+    "lastName": "Ramírez",
+    "fullName": "Luis Ramírez",
+    "dateOfBirth": "1990-01-01",
+    "nationality": "Mexican"
   }
 }
 ```
@@ -372,7 +361,7 @@ The examples below show the **full MCP tool result** (wrapper + `body`). All nam
 
 ### Example 4 — Chile RUN / RUT
 
-**Tool:** feature for `v2/cl/cedula`
+**Tool:** `chile_api_identity_lookup`
 
 **Arguments:**
 
@@ -387,26 +376,17 @@ The examples below show the **full MCP tool result** (wrapper + `body`). All nam
 
 ```json
 {
+  "ok": true,
   "httpStatus": 200,
   "statusText": "OK",
   "durationMs": 298,
-  "request": {
-    "method": "GET",
-    "url": "https://api.verifik.co/v2/cl/cedula?documentType=RUN&documentNumber=123456789"
-  },
-  "body": {
-    "data": {
-      "documentType": "RUN",
-      "documentNumber": "123456789",
-      "firstName": "Valentina",
-      "lastName": "Soto",
-      "fullName": "Valentina Soto"
-    },
-    "signature": {
-      "message": "Certified by Verifik.co",
-      "dateTime": "January 16, 2024 3:44 PM"
-    },
-    "id": "CL001"
+  "creditsCharged": 0.3,
+  "data": {
+    "documentType": "RUN",
+    "documentNumber": "123456789",
+    "firstName": "Valentina",
+    "lastName": "Soto",
+    "fullName": "Valentina Soto"
   }
 }
 ```
@@ -415,12 +395,14 @@ The examples below show the **full MCP tool result** (wrapper + `body`). All nam
 
 ### Example 5 — Colombia vehicle by plate
 
-**Tool:** feature for `v2/co/runt/vehicle-by-plate`
+**Tool:** `colombia_api_vehicle_complete_by_plate`
 
 **Arguments:**
 
 ```json
 {
+  "documentType": "CC",
+  "documentNumber": "1234567890",
   "plate": "ABC123"
 }
 ```
@@ -429,27 +411,18 @@ The examples below show the **full MCP tool result** (wrapper + `body`). All nam
 
 ```json
 {
+  "ok": true,
   "httpStatus": 200,
   "statusText": "OK",
   "durationMs": 520,
-  "request": {
-    "method": "GET",
-    "url": "https://api.verifik.co/v2/co/runt/vehicle-by-plate?plate=ABC123"
-  },
-  "body": {
-    "data": {
-      "plate": "ABC123",
-      "brand": "Toyota",
-      "model": "Corolla",
-      "year": 2019,
-      "color": "Blanco",
-      "status": "Activo"
-    },
-    "signature": {
-      "message": "Certified by Verifik.co",
-      "dateTime": "March 10, 2025 11:20 AM"
-    },
-    "id": "RUNT01"
+  "creditsCharged": 0.4,
+  "data": {
+    "plate": "ABC123",
+    "brand": "Toyota",
+    "model": "Corolla",
+    "year": 2019,
+    "color": "Blanco",
+    "status": "Activo"
   }
 }
 ```
@@ -458,7 +431,7 @@ The examples below show the **full MCP tool result** (wrapper + `body`). All nam
 
 ### Example 6 — Brazil background check (CPF)
 
-**Tool:** feature for `v2/br/background-check`
+**Tool:** `brasil_api_background_check`
 
 **Arguments:**
 
@@ -474,29 +447,20 @@ The examples below show the **full MCP tool result** (wrapper + `body`). All nam
 
 ```json
 {
+  "ok": true,
   "httpStatus": 200,
   "statusText": "OK",
   "durationMs": 1840,
-  "request": {
-    "method": "GET",
-    "url": "https://api.verifik.co/v2/br/background-check?documentType=CPF&documentNumber=123.456.789-00&dateOfBirth=17%2F02%2F1990"
-  },
-  "body": {
-    "data": {
-      "documentType": "CPF",
-      "documentNumber": "123.456.789-00",
-      "firstName": "Ana",
-      "lastName": "Oliveira",
-      "fullName": "Ana Oliveira",
-      "dateOfBirth": "17/02/1990",
-      "status": "clear",
-      "canIssueReports": true
-    },
-    "signature": {
-      "message": "Certified by Verifik.co",
-      "dateTime": "April 11, 2023 12:25 PM"
-    },
-    "id": "BR001"
+  "creditsCharged": 0.3,
+  "data": {
+    "documentType": "CPF",
+    "documentNumber": "123.456.789-00",
+    "firstName": "Ana",
+    "lastName": "Oliveira",
+    "fullName": "Ana Oliveira",
+    "dateOfBirth": "17/02/1990",
+    "status": "clear",
+    "canIssueReports": true
   }
 }
 ```
@@ -518,30 +482,28 @@ Tools with image fields include face liveness, face detection, face search (live
 
 ---
 
-### Document / face / KYC endpoints
+### Document / face / KYC & SmartEnroll endpoints
 
-Verifik offers document validation, face comparison, liveness, OCR, and enrollment flows (e.g. `v2/face-recognition/*`, `v2/ocr/*`, `v2/document-liveness`). Image-dependent tools are exposed via base64 or HTTPS URL as described above. Enrollment flows that require multipart file uploads are not yet available through MCP.
+Verifik offers document validation, Document Liveness & Forensics (`verifik_document_liveness`), face comparison/liveness (`v2/face-recognition/*`), OCR (`v2/ocr/*`), SmartScan history/review (`verifik_list_document_scans`), and SmartEnroll + HumanID project/flow management (`verifik_list_projects`, `verifik_update_project_flow`, `verifik_list_app_registrations`).
 
 ---
 
 ### Error responses
 
-Non-2xx responses are still returned as structured JSON (marked as MCP errors) so agents can handle them:
+Non-2xx responses are returned as structured JSON (marked with `isError: true`) so agents can handle them cleanly:
 
 **404 — record not found:**
 
 ```json
 {
+  "ok": false,
   "httpStatus": 404,
   "statusText": "Not Found",
   "durationMs": 198,
-  "request": {
-    "method": "GET",
-    "url": "https://api.verifik.co/v2/co/cedula?documentType=CC&documentNumber=9999999999"
-  },
-  "body": {
-    "code": "DOCUMENT_NOT_FOUND",
-    "message": "Document not found"
+  "error": {
+    "code": "NotFound",
+    "message": "Document not found",
+    "retryable": false
   }
 }
 ```
@@ -550,25 +512,23 @@ Non-2xx responses are still returned as structured JSON (marked as MCP errors) s
 
 ```json
 {
+  "ok": false,
   "httpStatus": 409,
   "statusText": "Conflict",
   "durationMs": 142,
-  "request": {
-    "method": "GET",
-    "url": "https://api.verifik.co/v2/co/cedula?documentType=CC"
-  },
-  "body": {
+  "error": {
     "code": "MissingParameter",
-    "message": "documentNumber is required"
+    "message": "documentNumber is required",
+    "retryable": false
   }
 }
 ```
 
 ## Country coverage
 
-The exact tools you see depend on **your Verifik plan and enabled features**. The catalog snapshot lists **183** non-legacy endpoints. A fully entitled account can see several hundred tools (417 on 2026-11-19). Endpoints such as `colombia_api_runt_vehicle_by_plate_only` appear in the snapshot but may not be enabled on your plan. `verifik_get_started` appears only when the token is missing or rejected.
+The exact tools you see depend on **your Verifik plan and enabled features**. The catalog snapshot lists **184** non-legacy AppFeature endpoints alongside the **66** built-in tools. `verifik_get_started` appears only when the token is missing or rejected.
 
-See the full generated catalog in [docs/endpoints.md](docs/endpoints.md) — tool name, description, method, path, and price per call.
+See the full generated catalog in [docs/endpoints.md](docs/endpoints.md) — every built-in toolset plus country-by-country AppFeature endpoints with method, path, and price per call.
 
 | Country / region | Endpoints | Full list |
 | --- | ---: | --- |
@@ -593,41 +553,11 @@ See the full generated catalog in [docs/endpoints.md](docs/endpoints.md) — too
 | United States | 4 | [docs/endpoints.md#united-states](docs/endpoints.md#united-states) |
 | Uruguay | 1 | [docs/endpoints.md#uruguay](docs/endpoints.md#uruguay) |
 | Venezuela | 2 | [docs/endpoints.md#venezuela](docs/endpoints.md#venezuela) |
-| Worldwide | 25 | [docs/endpoints.md#world](docs/endpoints.md#world) |
+| Worldwide | 34 | [docs/endpoints.md#world](docs/endpoints.md#world) |
 
-Representative Colombia paths: `v2/co/cedula`, `v2/co/runt/vehiculo`, `v2/co/procuraduria`, `v3/co/rues`, `v2/co/simit/consultar`.
+See [docs/endpoints.md#colombia](docs/endpoints.md#colombia) for all 70 Colombia endpoints and [docs/endpoints.md#world](docs/endpoints.md#world) for all 34 worldwide endpoints.
 
-<details>
-<summary><strong>All 70 Colombia endpoints</strong> (click to expand)</summary>
-
-| Tool | Description | Method & path | Price |
-| --- | --- | --- | --- |
-| `colombia_api_identity_lookup` | Colombia - Colombian Citizen | `GET` `v2/co/cedula` | $0.30 |
-| `colombia_api_identity_lookup_extra` | Colombia - Colombian Citizen (Extra) | `GET` `v2/co/cedula/extra` | $0.40 |
-| `colombia_api_identity_lookup_vigencia` | Colombia - Colombian Citizen (Vigencia) | `GET` `v2/co/cedula/vigencia` | $0.10 |
-| `colombia_api_identity_lookup_premium` | Colombia - Colombian Citizen (Premium) | `GET` `v2/co/cedula/premium` | $2.00 |
-| `colombia_api_identity_lookup_by_name` | Colombia - Colombian Citizen (By Name) | `GET` `v2/co/cedula/by-name` | $0.30 |
-| `colombia_api_identity_lookup_procuraduria` | Colombia - Procuraduría | `GET` `v2/co/procuraduria` | $0.30 |
-| `colombia_api_criminal_history` | Colombia - Criminal History | `GET` `v2/co/procuraduria/antecedentes` | $0.30 |
-| `colombia_api_rues_v3` | Colombia - RUES Business | `GET` `v3/co/rues` | $0.30 |
-| `colombia_api_rues_full_v3` | Colombia - RUES Complete | `GET` `v3/co/rues-complete` | $0.40 |
-| `colombia_api_vehicle` | Colombia - RUNT Vehicle | `GET` `v2/co/runt/vehiculo` | $0.30 |
-| `colombia_api_vehicle_complete_by_plate` | Colombia - RUNT Vehicle by Plate | `GET` `v2/co/runt/vehicle-by-plate` | $0.40 |
-| `colombia_api_simit_complete` | Colombia - SIMIT Complete | `GET` `v2/co/simit/consultar` | $0.30 |
-| `colombia_api_simit_plate` | Colombia - SIMIT by Plate | `GET` `v2/co/simit/consultar/placa` | $0.30 |
-| `colombia_api_driver` | Colombia - RUNT Driver | `GET` `v2/co/runt/conductor` | $0.60 |
-| `colombia_api_driver_basic` | Colombia - RUNT Driver (Basic) | `GET` `v3/co/runt/conductor` | $0.30 |
-| `colombia_api_dian` | Colombia - DIAN Business | `GET` `v2/co/company/dian` | $0.30 |
-| `colombia_api_judicial_processes` | Colombia - Judicial Processes | `GET` `v2/co/rama/procesos` | $0.30 |
-| `colombia_api_judicial_process_details` | Colombia - Judicial Process Details | `GET` `v2/co/rama/proceso` | $0.30 |
-| `colombia_api_adres` | Colombia - ADRES Affiliation | `GET` `v2/co/adres` | $0.30 |
-| `colombia_api_affiliations` | Colombia - Affiliations | `GET` `v2/co/afiliaciones` | $0.30 |
-
-*…and 50 more — see [docs/endpoints.md#colombia](docs/endpoints.md#colombia) for the complete list.*
-
-</details>
-
-Run `verifik_list_catalog` in your MCP client to see the live list for your token. Filter by country with `VERIFIK_MCP_COUNTRY` or the `country` argument on the meta tool.
+Run `verifik_list_catalog` or `verifik_list_services` in your MCP client to see the live list for your token. Filter by country with `VERIFIK_MCP_COUNTRY`, `?country=`, `x-verifik-country`, or the `country` argument on the meta tools.
 
 ## Configuration
 
@@ -701,7 +631,7 @@ claude plugin install verifik@verifik
 
 Claude Code asks for an API token and stores it as a secret (`userConfig.api_token`, `sensitive: true`). The plugin then runs `npx -y @verifik/mcp` with `VERIFIK_API_TOKEN` set from that value. The bundled skill is [skills/verifik/SKILL.md](skills/verifik/SKILL.md).
 
-The hosted URL is separate. It still needs `Authorization: Bearer` on every request until OAuth exists.
+The hosted URL (`https://mcp.verifik.co/mcp`) also supports **OAuth 2.1 PKCE browser sign-in** as well as `Authorization: Bearer` headers and per-request catalog filters.
 
 ## Antigravity Plugin
 
@@ -723,6 +653,14 @@ node scripts/install-antigravity-plugin.mjs --env prod
 See [docs/antigravity-plugin.md](docs/antigravity-plugin.md) for the complete local testing loop, OAuth 2.1 walkthrough, Verifik Workbench verification steps, and staging deployment checklist.
 
 ## Changelog
+
+### 0.2.0
+
+- **36 new platform domain MCP tools** across SmartEnroll & HumanID (13 tools), SmartScan & Document Liveness (8 tools), Core Webhooks & Delivery Logs (10 tools), and Unified Subscription Plans & SmartFleet (5 tools) — all with proper MCP annotations and `confirm: true` destructive guards.
+- **OAuth 2.1 PKCE + Dynamic Client Registration** (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `/oauth/register`, `/oauth/authorize`, `/oauth/token`) with optional Redis backing, production `VERIFIK_MCP_OAUTH_SECRET` startup warning, and the **Verifik Antigravity Plugin** + **Verifik Workbench MCP App** (`ui://verifik/workbench.html`).
+- **Per-request hosted HTTP catalog filters** on `/mcp`: `?country=`, `?base_category=`, `?codes=`, `?smartcheck_only=1`, `?read_only=1` and headers `x-verifik-country`, `x-verifik-base-category`, `x-verifik-codes`, `x-verifik-smartcheck-only`, `x-verifik-read-only`.
+- **Upgraded curated tools**: canonical `screenReplayCalibration` + per-pipeline calibrations/quality flags/`documentValidationId` in `verifik_document_liveness`; `world_api_adverse_media` parity in `verifik_adverse_media`; deterministic `POST /v2/score/verification` in `verifik_compliance_brief`; active unified subscription plan in `verifik_account_status`.
+- **Path-parameter interpolation** in `lib/url-builder.js` (`:param` and `@monitor.<param>`) and **universal confidentiality scrubbing** across descriptions, titles, meta tools, proxy results, Reports B2C, static data, and `docs/endpoints.md`.
 
 ### 0.1.5
 

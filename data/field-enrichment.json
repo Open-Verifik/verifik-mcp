@@ -65,7 +65,7 @@
 		},
 		"primerApellido_driver": {
 			"field": "primerApellido",
-			"description": "Driver's first surname as registered in RUNT."
+			"description": "Driver's first surname as registered in the official vehicle registry."
 		},
 		"citizenIdentifier": {
 			"description": "Citizen identifier from the back of the INE credential."
@@ -82,11 +82,18 @@
 		},
 		"os": {
 			"description": "Client operating system.",
-			"enum": ["ANDROID", "IOS", "DESKTOP"]
+			"enum": [
+				"ANDROID",
+				"IOS",
+				"DESKTOP"
+			]
 		},
 		"search_mode": {
 			"description": "Face search accuracy mode.",
-			"enum": ["FAST", "ACCURATE"]
+			"enum": [
+				"FAST",
+				"ACCURATE"
+			]
 		},
 		"collection_id": {
 			"description": "Face collection ID that scopes search to your enrolled persons. Required for face detect and 1:N search tools."
@@ -101,7 +108,9 @@
 			"description": "Maximum number of search results to return."
 		}
 	},
-	"hiddenFields": ["force"],
+	"hiddenFields": [
+		"force"
+	],
 	"toolNameOverrides": {
 		"document-liveness": "document_liveness",
 		"co_bogota_taxi_driver_card": "colombia_bogota_taxi_driver_card",
@@ -116,37 +125,59 @@
 		}
 	},
 	"parameterAliases": {
-		"world_api_dea": { "expirationDate": "expeditionDate" },
-		"world_api_fbi": { "expirationDate": "expeditionDate" },
-		"world_api_interpol": { "expirationDate": "expeditionDate" },
-		"world_api_europol": { "expirationDate": "expeditionDate" }
+		"world_api_dea": {
+			"expirationDate": "expeditionDate"
+		},
+		"world_api_fbi": {
+			"expirationDate": "expeditionDate"
+		},
+		"world_api_interpol": {
+			"expirationDate": "expeditionDate"
+		},
+		"world_api_europol": {
+			"expirationDate": "expeditionDate"
+		}
 	},
 	"features": {
 		"bolivia_api_identity_lookup": {
 			"fields": {
-				"documentType": { "description": "Bolivian identity document type. Use CI." },
-				"documentNumber": { "description": "Bolivian cédula de identidad number." }
+				"documentType": {
+					"description": "Bolivian identity document type. Use CI."
+				},
+				"documentNumber": {
+					"description": "Bolivian cédula de identidad number."
+				}
 			}
 		},
 		"bolivia_api_vehicle_soat": {
 			"fields": {
-				"plate": { "description": "Bolivian vehicle license plate without spaces." }
+				"plate": {
+					"description": "Bolivian vehicle license plate without spaces."
+				}
 			}
 		},
 		"bolivia_api_voting_location": {
 			"fields": {
-				"documentNumber": { "description": "Bolivian identity document number without expedition code." }
+				"documentNumber": {
+					"description": "Bolivian identity document number without expedition code."
+				}
 			}
 		},
 		"brasil_api_criminal_history": {
 			"fields": {
-				"documentType": { "description": "Brazilian document type. Use CPF." },
-				"documentNumber": { "description": "CPF number (11 digits)." }
+				"documentType": {
+					"description": "Brazilian document type. Use CPF."
+				},
+				"documentNumber": {
+					"description": "CPF number (11 digits)."
+				}
 			}
 		},
 		"brasil_api_identity_lookup": {
 			"fields": {
-				"documentType": { "description": "Brazilian document type. Use CPF." },
+				"documentType": {
+					"description": "Brazilian document type. Use CPF."
+				},
 				"documentNumber": {
 					"description": "CPF number (11 digits). Formatted values such as 123.456.789-09 are accepted.",
 					"minLength": 11,
@@ -156,8 +187,12 @@
 		},
 		"chile_api_identity_lookup": {
 			"fields": {
-				"documentType": { "description": "Chilean document type. Use RUN." },
-				"documentNumber": { "description": "Chilean RUN/RUT number." }
+				"documentType": {
+					"description": "Chilean document type. Use RUN."
+				},
+				"documentNumber": {
+					"description": "Chilean RUN/RUT number."
+				}
 			}
 		},
 		"co_bogota_taxi_driver_card": {
@@ -183,18 +218,24 @@
 		"colombia_api_driver": {
 			"fields": {
 				"documentType": {
-					"description": "Document type accepted by RUNT: CC, CE, PA, PPT, or NIT."
+					"description": "Document type accepted by the official vehicle registry: CC, CE, PA, PPT, or NIT."
 				},
-				"documentNumber": { "description": "Colombian document number." }
+				"documentNumber": {
+					"description": "Colombian document number."
+				}
 			}
 		},
 		"colombia_api_driver_basic": {
 			"fields": {
 				"documentType": {
-					"description": "Document type accepted by RUNT: CC, CE, PA, or PPT."
+					"description": "Document type accepted by the official vehicle registry: CC, CE, PA, or PPT."
 				},
-				"documentNumber": { "description": "Colombian document number." },
-				"primerApellido": { "description": "Driver's first surname as registered in RUNT." }
+				"documentNumber": {
+					"description": "Colombian document number."
+				},
+				"primerApellido": {
+					"description": "Driver's first surname as registered in the official vehicle registry."
+				}
 			}
 		},
 		"colombia_api_identity_lookup": {
@@ -211,14 +252,24 @@
 		},
 		"colombia_api_identity_lookup_by_name": {
 			"fields": {
-				"fecha": { "description": "Date of birth.", "format": "DD/MM/YYYY" },
-				"sexo": { "description": "Sex as registered: MASCULINO, FEMENINO, M, or F." }
+				"fecha": {
+					"description": "Date of birth.",
+					"format": "DD/MM/YYYY"
+				},
+				"sexo": {
+					"description": "Sex as registered: MASCULINO, FEMENINO, M, or F."
+				}
 			}
 		},
 		"colombia_api_identity_lookup_extra": {
 			"fields": {
-				"documentType": { "description": "Colombian national ID type. Use CC." },
-				"date": { "description": "CC issue date.", "format": "DD/MM/YYYY" }
+				"documentType": {
+					"description": "Colombian national ID type. Use CC."
+				},
+				"date": {
+					"description": "CC issue date.",
+					"format": "DD/MM/YYYY"
+				}
 			}
 		},
 		"colombia_api_identity_lookup_premium": {
@@ -232,14 +283,22 @@
 		},
 		"colombia_api_identity_lookup_procuraduria": {
 			"fields": {
-				"documentType": { "description": "Document type supported by Procuraduría." },
-				"documentNumber": { "description": "Document number without spaces or periods." }
+				"documentType": {
+					"description": "Document type supported by the official disciplinary registry."
+				},
+				"documentNumber": {
+					"description": "Document number without spaces or periods."
+				}
 			}
 		},
 		"colombia_api_identity_lookup_registraduria": {
 			"fields": {
-				"documentType": { "description": "Document type. Use CC." },
-				"documentNumber": { "description": "Colombian cédula number." }
+				"documentType": {
+					"description": "Document type. Use CC."
+				},
+				"documentNumber": {
+					"description": "Colombian cédula number."
+				}
 			}
 		},
 		"colombia_api_identity_lookup_vigencia": {
@@ -253,13 +312,20 @@
 		},
 		"colombia_api_identity_pep_foreigner_id": {
 			"fields": {
-				"documentNumber": { "description": "PEP permit number." },
-				"expeditionDate": { "description": "PEP issue date.", "format": "DD/MM/YYYY" }
+				"documentNumber": {
+					"description": "PEP permit number."
+				},
+				"expeditionDate": {
+					"description": "PEP issue date.",
+					"format": "DD/MM/YYYY"
+				}
 			}
 		},
 		"colombia_api_identity_ppt_foreigner_id": {
 			"fields": {
-				"documentNumber": { "description": "PPT permit number." },
+				"documentNumber": {
+					"description": "PPT permit number."
+				},
 				"expeditionDate": {
 					"description": "PPT issue date (must be on or after 01/03/2021 and before today).",
 					"format": "DD/MM/YYYY"
@@ -268,14 +334,22 @@
 		},
 		"colombia_api_judicial_processes": {
 			"fields": {
-				"documentType": { "description": "Document type: CC or NIT." },
-				"documentNumber": { "description": "Document number." }
+				"documentType": {
+					"description": "Document type: CC or NIT."
+				},
+				"documentNumber": {
+					"description": "Document number."
+				}
 			}
 		},
 		"colombia_api_military_situation": {
 			"fields": {
-				"documentType": { "description": "Colombian document type. Use CC." },
-				"documentNumber": { "description": "Colombian CC number." }
+				"documentType": {
+					"description": "Colombian document type. Use CC."
+				},
+				"documentNumber": {
+					"description": "Colombian CC number."
+				}
 			}
 		},
 		"colombia_api_registraduria_serial": {
@@ -322,8 +396,12 @@
 				"documentType": {
 					"description": "Owner document type: CC, TI, CE, PA, or RC."
 				},
-				"documentNumber": { "description": "Owner document number." },
-				"plate": { "description": "Vehicle license plate." }
+				"documentNumber": {
+					"description": "Owner document number."
+				},
+				"plate": {
+					"description": "Vehicle license plate."
+				}
 			}
 		},
 		"costa_rica_api_traffic_infractions": {
@@ -337,8 +415,12 @@
 		},
 		"costarica_api_identity_lookup": {
 			"fields": {
-				"documentType": { "description": "Costa Rican document type. Use CCCR." },
-				"documentNumber": { "description": "Costa Rican identity document number." }
+				"documentType": {
+					"description": "Costa Rican document type. Use CCCR."
+				},
+				"documentNumber": {
+					"description": "Costa Rican identity document number."
+				}
 			}
 		},
 		"costarica_api_voting_location": {
@@ -381,25 +463,41 @@
 				"screenReplayCalibration": {
 					"description": "Sensitivity threshold for screen-replay detection: SOFT (>= 0.35), REGULAR (>= 0.50), or HARD (>= 0.70).",
 					"type": "string",
-					"enum": ["SOFT", "REGULAR", "HARD"],
+					"enum": [
+						"SOFT",
+						"REGULAR",
+						"HARD"
+					],
 					"default": "REGULAR"
 				},
 				"printedCopyCalibration": {
 					"description": "Sensitivity threshold for printed-copy detection: SOFT (>= 0.35), REGULAR (>= 0.50), or HARD (>= 0.70).",
 					"type": "string",
-					"enum": ["SOFT", "REGULAR", "HARD"],
+					"enum": [
+						"SOFT",
+						"REGULAR",
+						"HARD"
+					],
 					"default": "REGULAR"
 				},
 				"portraitSubstitutionCalibration": {
 					"description": "Sensitivity threshold for portrait-substitution detection: SOFT (>= 0.35), REGULAR (>= 0.50), or HARD (>= 0.70).",
 					"type": "string",
-					"enum": ["SOFT", "REGULAR", "HARD"],
+					"enum": [
+						"SOFT",
+						"REGULAR",
+						"HARD"
+					],
 					"default": "REGULAR"
 				},
 				"digitalManipulationCalibration": {
 					"description": "Sensitivity threshold for digital-manipulation detection: SOFT (>= 0.35), REGULAR (>= 0.50), or HARD (>= 0.70).",
 					"type": "string",
-					"enum": ["SOFT", "REGULAR", "HARD"],
+					"enum": [
+						"SOFT",
+						"REGULAR",
+						"HARD"
+					],
 					"default": "REGULAR"
 				},
 				"ignoreDocumentCroppedValidation": {
@@ -430,13 +528,19 @@
 		},
 		"ecuador_api_identity_lookup": {
 			"fields": {
-				"documentNumber": { "description": "Ecuadorian cédula number." }
+				"documentNumber": {
+					"description": "Ecuadorian cédula number."
+				}
 			}
 		},
 		"honduras_api_identity_lookup": {
 			"fields": {
-				"documentType": { "description": "Honduran document type. Use DNIHN." },
-				"documentNumber": { "description": "Honduran identity document number." }
+				"documentType": {
+					"description": "Honduran document type. Use DNIHN."
+				},
+				"documentNumber": {
+					"description": "Honduran identity document number."
+				}
 			}
 		},
 		"honduras_api_voting_location": {
@@ -450,7 +554,9 @@
 		},
 		"mexico_api_ine_validate": {
 			"fields": {
-				"documentType": { "description": "Mexican voter ID type. Use INE." },
+				"documentType": {
+					"description": "Mexican voter ID type. Use INE."
+				},
 				"documentNumber": {
 					"description": "Primary INE identifier: CIC (9 digits), OCR (13 digits), or clave de elector (18 characters).",
 					"minLength": 9,
@@ -469,80 +575,153 @@
 		},
 		"mexico_identity_lookup": {
 			"fields": {
-				"documentType": { "description": "Mexican document type. Use CURP." },
-				"documentNumber": { "description": "CURP code (18 characters)." }
+				"documentType": {
+					"description": "Mexican document type. Use CURP."
+				},
+				"documentNumber": {
+					"description": "CURP code (18 characters)."
+				}
 			}
 		},
 		"paraguay_api_identity_lookup": {
 			"fields": {
-				"documentNumber": { "description": "Paraguayan cédula de identidad (CIC) number." }
+				"documentNumber": {
+					"description": "Paraguayan cédula de identidad (CIC) number."
+				}
 			}
 		},
 		"peru_api_vehicle": {
 			"fields": {
-				"plate": { "description": "Peruvian vehicle license plate." }
+				"plate": {
+					"description": "Peruvian vehicle license plate."
+				}
 			}
 		},
 		"peru_api_vehicle_soat": {
 			"fields": {
-				"plate": { "description": "Peruvian vehicle license plate." }
+				"plate": {
+					"description": "Peruvian vehicle license plate."
+				}
 			}
 		},
 		"peru_identity_extra_lookup_v3": {
 			"fields": {
-				"documentType": { "description": "Peruvian document type. Use DNI." },
-				"documentNumber": { "description": "Peruvian DNI number (8 digits)." }
+				"documentType": {
+					"description": "Peruvian document type. Use DNI."
+				},
+				"documentNumber": {
+					"description": "Peruvian DNI number (8 digits)."
+				}
 			}
 		},
 		"peru_identity_lookup_v3": {
 			"fields": {
-				"documentType": { "description": "Peruvian document type. Use DNI." },
-				"documentNumber": { "description": "Peruvian DNI number (8 digits)." }
+				"documentType": {
+					"description": "Peruvian document type. Use DNI."
+				},
+				"documentNumber": {
+					"description": "Peruvian DNI number (8 digits)."
+				}
 			}
 		},
 		"spain_api_identity_lookup": {
 			"fields": {
-				"documentType": { "description": "Spanish document type: NIE or DNIES." },
-				"expirationDate": { "description": "Document expiration date.", "format": "DD/MM/YYYY" },
-				"documentNumber": { "description": "NIE or DNIES number." }
+				"documentType": {
+					"description": "Spanish document type: NIE or DNIES."
+				},
+				"expirationDate": {
+					"description": "Document expiration date.",
+					"format": "DD/MM/YYYY"
+				},
+				"documentNumber": {
+					"description": "NIE or DNIES number."
+				}
 			}
 		},
 		"face_recognition_liveness": {
 			"validation": "image_input",
 			"fields": {
-				"image": { "imageInput": true },
-				"os": { "enum": ["ANDROID", "IOS", "DESKTOP"] },
+				"image": {
+					"imageInput": true
+				},
+				"os": {
+					"enum": [
+						"ANDROID",
+						"IOS",
+						"DESKTOP"
+					]
+				},
 				"collection_id": {}
 			}
 		},
 		"face_recognition_liveness_score": {
 			"validation": "image_input",
 			"fields": {
-				"image": { "imageInput": true },
-				"os": { "enum": ["ANDROID", "IOS", "DESKTOP"] },
+				"image": {
+					"imageInput": true
+				},
+				"os": {
+					"enum": [
+						"ANDROID",
+						"IOS",
+						"DESKTOP"
+					]
+				},
 				"collection_id": {}
 			}
 		},
 		"face_recognition_search_active_user": {
 			"validation": "image_input",
-			"requiredFields": ["collection_id", "image"],
+			"requiredFields": [
+				"collection_id",
+				"image"
+			],
 			"descriptionNote": "Requires collection_id to scope 1:N search to your collection. Matched-person details are omitted from responses when collection_id is not provided.",
 			"fields": {
-				"image": { "imageInput": true },
-				"os": { "enum": ["ANDROID", "IOS", "DESKTOP"] },
-				"search_mode": { "enum": ["FAST", "ACCURATE"] },
+				"image": {
+					"imageInput": true
+				},
+				"os": {
+					"enum": [
+						"ANDROID",
+						"IOS",
+						"DESKTOP"
+					]
+				},
+				"search_mode": {
+					"enum": [
+						"FAST",
+						"ACCURATE"
+					]
+				},
 				"min_score": {},
 				"collection_id": {}
 			}
 		},
 		"face_recognition_search_live_face": {
 			"validation": "image_input",
-			"requiredFields": ["collection_id", "image"],
+			"requiredFields": [
+				"collection_id",
+				"image"
+			],
 			"descriptionNote": "Requires collection_id to scope 1:N search to your collection. Matched-person details are omitted from responses when collection_id is not provided.",
 			"fields": {
-				"image": { "imageInput": true },
-				"os": { "enum": ["ANDROID", "IOS", "DESKTOP"] },
-				"search_mode": { "enum": ["FAST", "ACCURATE"] },
+				"image": {
+					"imageInput": true
+				},
+				"os": {
+					"enum": [
+						"ANDROID",
+						"IOS",
+						"DESKTOP"
+					]
+				},
+				"search_mode": {
+					"enum": [
+						"FAST",
+						"ACCURATE"
+					]
+				},
 				"liveness_min_score": {},
 				"min_score": {},
 				"collection_id": {}
@@ -550,11 +729,21 @@
 		},
 		"face_recognition_detect": {
 			"validation": "image_input",
-			"requiredFields": ["collection_id", "image"],
+			"requiredFields": [
+				"collection_id",
+				"image"
+			],
 			"descriptionNote": "Requires collection_id to scope face detect/search to your collection. Matched-person details are omitted from responses when collection_id is not provided.",
 			"fields": {
-				"image": { "imageInput": true },
-				"search_mode": { "enum": ["FAST", "ACCURATE"] },
+				"image": {
+					"imageInput": true
+				},
+				"search_mode": {
+					"enum": [
+						"FAST",
+						"ACCURATE"
+					]
+				},
 				"min_score": {},
 				"max_results": {},
 				"collection_id": {}
@@ -562,43 +751,96 @@
 		},
 		"face_recognition_detect_face": {
 			"validation": "image_input",
-			"requiredFields": ["image"],
+			"requiredFields": [
+				"image"
+			],
 			"descriptionNote": "Matched-person details are omitted from responses because this tool does not accept collection_id.",
 			"fields": {
-				"image": { "imageInput": true }
+				"image": {
+					"imageInput": true
+				}
 			}
 		},
 		"ocr_scan_gpt": {
 			"validation": "image_input",
-			"requiredFields": ["documentType", "image"],
+			"requiredFields": [
+				"documentType",
+				"image"
+			],
 			"fields": {
 				"documentType": {
-					"description": "Document type code for the GPT OCR template. Common values: CC, CC_BACK, CCVE, DNI, DNIES, PA, RUT, ENSAPA, RIFVE, TLCC, TLCC_FULL. Use an exact code supported by your template — invalid codes may fail."
+					"description": "Document type code for the Scan Prompt OCR template. Common values: CC, CC_BACK, CCVE, DNI, DNIES, PA, RUT, ENSAPA, RIFVE, TLCC, TLCC_FULL. Use an exact code supported by your template — invalid codes may fail."
 				},
 				"country": {
 					"description": "Optional ISO country code to select the document template."
 				},
-				"image": { "imageInput": true }
+				"image": {
+					"imageInput": true
+				}
 			}
 		},
 		"ocr_scan_studio": {
 			"validation": "image_input",
-			"requiredFields": ["documentType", "image"],
+			"requiredFields": [
+				"documentType",
+				"image"
+			],
 			"fields": {
 				"documentType": {
 					"description": "Document type code for Studio OCR.",
-					"enum": ["CC", "RUT", "PA", "ENSAPA", "DNI", "CCVE", "RIFVE", "TLCC", "TLCC_FULL"]
+					"enum": [
+						"CC",
+						"RUT",
+						"PA",
+						"ENSAPA",
+						"DNI",
+						"CCVE",
+						"RIFVE",
+						"TLCC",
+						"TLCC_FULL"
+					]
 				},
 				"country": {
 					"description": "Optional ISO country code."
 				},
-				"image": { "imageInput": true }
+				"image": {
+					"imageInput": true
+				}
 			}
 		},
-		"world_api_dea": { "validation": "criminal_search" },
-		"world_api_fbi": { "validation": "criminal_search" },
-		"world_api_interpol": { "validation": "criminal_search" },
-		"world_api_europol": { "validation": "criminal_search" },
-		"colombia_api_registraduria_matrimonio": { "validation": "matrimonio_search" }
+		"world_api_dea": {
+			"validation": "criminal_search"
+		},
+		"world_api_fbi": {
+			"validation": "criminal_search"
+		},
+		"world_api_interpol": {
+			"validation": "criminal_search"
+		},
+		"world_api_europol": {
+			"validation": "criminal_search"
+		},
+		"colombia_api_registraduria_matrimonio": {
+			"validation": "matrimonio_search"
+		},
+		"world_api_adverse_media": {
+			"fields": {
+				"fullName": {
+					"description": "Full name of the person or company to screen (mutually exclusive with documentType and documentNumber)."
+				},
+				"documentType": {
+					"description": "Document type code (e.g. CC, CE, NIT, DNI, CURP, CPF) when resolving the subject by document."
+				},
+				"documentNumber": {
+					"description": "Document number when resolving the subject by document (mutually exclusive with fullName)."
+				},
+				"country": {
+					"description": "Optional ISO country code (e.g. CO, MX, PE, US) to bias media search."
+				},
+				"lang": {
+					"description": "Optional preferred language code (e.g. en, es-419, pt-BR)."
+				}
+			}
+		}
 	}
 }

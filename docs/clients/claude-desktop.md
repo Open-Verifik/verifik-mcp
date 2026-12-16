@@ -18,6 +18,6 @@
 
 Quit Claude Desktop fully and reopen it. The first prompt can be: "Use verifik_list_catalog for Colombia identity checks."
 
-Claude Desktop uses the local server above. Claude Code can use the hosted URL with a bearer token: [Claude Code](claude-code.md). A browser sign-in for Claude on the web is not part of this server yet, because that client cannot send an `Authorization` header. Use Claude Desktop or Claude Code until that sign-in exists.
+Claude Desktop can run the local stdio server above, or connect to the hosted remote endpoint `https://mcp.verifik.co/mcp` in Claude (Desktop & web) via **OAuth 2.1 PKCE browser sign-in** (discovery at `/.well-known/oauth-protected-resource`, scopes `mcp:read`, `mcp:verify`, `mcp:sandbox`). Claude Code can also use OAuth 2.1 or a bearer token header: [Claude Code](claude-code.md).
 
 An existing config key named `verifik-smartcheck` keeps working. New examples use `verifik`. The name in the config is yours; the server reports itself as `verifik`.

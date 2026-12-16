@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-08T04:07:04.563Z",
+  "generatedAt": "2026-12-16T19:43:31.356Z",
   "source": "production AppFeature catalog (GET /v2/app-features/my-list)",
   "featureCount": 185,
   "features": [
@@ -1324,7 +1324,7 @@
     },
     {
       "code": "colombia_api_rues_full_v3",
-      "name": "Colombia - RUES Complete Business Validation (v3)",
+      "name": "Colombia - the official business registry Complete Business Validation (v3)",
       "nameES": "Colombia — RUES expediente completo (v3)",
       "country": "Colombia",
       "url": "v3/co/rues-complete",
@@ -1509,7 +1509,7 @@
     },
     {
       "code": "colombia_api_simit_agreements",
-      "name": "Colombia - SIMIT - Agreements",
+      "name": "Colombia - the official traffic-fines registry - Agreements",
       "nameES": "Colombia - SIMIT - Acuerdos",
       "country": "Colombia",
       "url": "v2/co/simit/acuerdos",
@@ -1551,7 +1551,7 @@
     },
     {
       "code": "colombia_api_driver",
-      "name": "Colombia - RUNT - Driver's License (Premium)",
+      "name": "Colombia - the official vehicle registry - Driver's License (Premium)",
       "nameES": "Colombia - Verificación de Licencia de Conducción (RUNT) (Premium)",
       "country": "Colombia",
       "url": "v2/co/runt/conductor",
@@ -1619,7 +1619,7 @@
     },
     {
       "code": "colombia_api_vehicle",
-      "name": "Colombia - SOAT and RTM Validation in RUNT",
+      "name": "Colombia - SOAT and RTM Validation in the official vehicle registry",
       "nameES": "Colombia - RUNT - SOAT y RTM del Vehículo",
       "country": "Colombia",
       "url": "v2/co/runt/vehiculo",
@@ -1671,7 +1671,7 @@
     },
     {
       "code": "colombia_api_simit_suspensions",
-      "name": "Colombia - SIMIT - License suspensions",
+      "name": "Colombia - the official traffic-fines registry - License suspensions",
       "nameES": "Colombia - Suspensiones de Licencia SIMIT",
       "country": "Colombia",
       "url": "v2/co/simit/suspensiones",
@@ -1819,7 +1819,7 @@
     },
     {
       "code": "colombia_api_contraloria_certificate",
-      "name": "Colombia - Contraloría Certificate",
+      "name": "Colombia - the official fiscal registry Certificate",
       "nameES": "Colombia - Certificado de Contraloría",
       "country": "Colombia",
       "url": "v2/co/contraloria/certificado",
@@ -1861,7 +1861,7 @@
     },
     {
       "code": "colombia_api_simit_subpoenas",
-      "name": "Colombia - SIMIT - Fines",
+      "name": "Colombia - the official traffic-fines registry - Fines",
       "nameES": "Colombia - SIMIT - Multas",
       "country": "Colombia",
       "url": "v2/co/simit/comparendos",
@@ -1945,7 +1945,7 @@
     },
     {
       "code": "colombia_api_simit_subpoenas_details",
-      "name": "Colombia - SIMIT Subpoena Details",
+      "name": "Colombia - the official traffic-fines registry Subpoena Details",
       "nameES": "Colombia - Detalles de Comparendo SIMIT",
       "country": "Colombia",
       "url": "v2/co/simit/comparendo",
@@ -2208,7 +2208,7 @@
     },
     {
       "code": "colombia_api_simit_resolutions",
-      "name": "Colombia - SIMIT - Resolutions",
+      "name": "Colombia - the official traffic-fines registry - Resolutions",
       "nameES": "Colombia - SIMIT - Resoluciones",
       "country": "Colombia",
       "url": "v2/co/simit/resoluciones",
@@ -2301,7 +2301,7 @@
     },
     {
       "code": "colombia_api_registraduria_certificate",
-      "name": "Colombia — Registraduría ID validity certificate (CC)",
+      "name": "Colombia — the official civil registry ID validity certificate (CC)",
       "nameES": "Colombia — Certificado de vigencia de cédula (Registraduría)",
       "country": "Colombia",
       "url": "v2/co/registraduria/certificado",
@@ -2389,7 +2389,7 @@
     },
     {
       "code": "colombia_api_simit_complete",
-      "name": "Colombia - SIMIT - General query by identification document",
+      "name": "Colombia - the official traffic-fines registry - General query by identification document",
       "nameES": "Colombia - SIMIT - Consulta General por Documento de Identificación",
       "country": "Colombia",
       "url": "v2/co/simit/consultar",
@@ -2888,7 +2888,7 @@
     },
     {
       "code": "colombia_api_vehicle_complete_by_plate_simplified",
-      "name": "Colombia - Simplified Vehicle Records by Plate in RUNT",
+      "name": "Colombia - Simplified Vehicle Records by Plate in the official vehicle registry",
       "nameES": "Colombia - Validación Vehicular Simplificada por Placa en RUNT",
       "country": "Colombia",
       "url": "v2/co/runt/vehicle-by-plate-simplified",
@@ -3003,7 +3003,7 @@
     },
     {
       "code": "colombia_api_simit_plate",
-      "name": "Colombia - SIMIT - General query by plate number",
+      "name": "Colombia - the official traffic-fines registry - General query by plate number",
       "nameES": "Colombia - SIMIT - Consulta General por Número de Placa",
       "country": "Colombia",
       "url": "v2/co/simit/consultar/placa",
@@ -3196,7 +3196,7 @@
     },
     {
       "code": "colombia_api_rues_v3",
-      "name": "Colombia — RUES business lookup (v3)",
+      "name": "Colombia — the official business registry business lookup (v3)",
       "nameES": "Colombia — Consulta RUES (v3)",
       "country": "Colombia",
       "url": "v3/co/rues",
@@ -3321,7 +3321,7 @@
     },
     {
       "code": "colombia_inpec_lookup",
-      "name": "Colombia - INPEC Prison Records Check",
+      "name": "Colombia - the official custody registry Prison Records Check",
       "nameES": "Colombia - Consulta INPEC Población Privada de la Libertad",
       "country": "Colombia",
       "url": "v2/co/inpec",
@@ -3395,7 +3395,7 @@
     },
     {
       "code": "colombia_api_identity_lookup_by_name",
-      "name": "Colombia - Citizen Lookup by Name (SCCRC)",
+      "name": "Colombia - Citizen Lookup by Name",
       "nameES": "Colombia - Consulta de Ciudadano por Nombre (SCCRC)",
       "country": "Colombia",
       "url": "v2/co/cedula/by-name",
@@ -3476,7 +3476,7 @@
     },
     {
       "code": "colombia_api_registraduria_serial",
-      "name": "Colombia - Civil Registry Lookup by Serial (SCCRC)",
+      "name": "Colombia - Civil Registry Lookup by Serial",
       "nameES": "Colombia - Consulta de Registro Civil por Serial (SCCRC)",
       "country": "Colombia",
       "url": "v2/co/registraduria/serial",
@@ -3502,7 +3502,7 @@
     },
     {
       "code": "colombia_api_registraduria_matrimonio",
-      "name": "Colombia - Marriage Civil Registry (SCCRC)",
+      "name": "Colombia - Marriage Civil Registry",
       "nameES": "Colombia - Registro Civil de Matrimonio (SCCRC)",
       "country": "Colombia",
       "url": "v2/co/registraduria/matrimonio",
@@ -3611,7 +3611,7 @@
     },
     {
       "code": "colombia_api_identity_lookup_registraduria",
-      "name": "Colombia - Citizen Lookup via Registraduría (SCCRC)",
+      "name": "Colombia - Citizen Lookup via the official civil registry",
       "nameES": "Colombia - Consulta de Ciudadano vía Registraduría (SCCRC)",
       "country": "Colombia",
       "url": "v2/co/cedula/registraduria",
@@ -3649,7 +3649,7 @@
     },
     {
       "code": "colombia_api_adres",
-      "name": "Colombia — ADRES affiliation",
+      "name": "Colombia — the official health-affiliation registry affiliation",
       "nameES": "Colombia — Afiliación ADRES",
       "country": "Colombia",
       "url": "v2/co/adres",
@@ -3735,7 +3735,7 @@
     },
     {
       "code": "colombia_api_identity_lookup_procuraduria",
-      "name": "Colombia - Citizen Lookup via Procuraduría",
+      "name": "Colombia - Citizen Lookup via the official disciplinary registry",
       "nameES": "Colombia - Consulta de Ciudadano vía Procuraduría",
       "country": "Colombia",
       "url": "v2/co/procuraduria",
@@ -3777,7 +3777,7 @@
     },
     {
       "code": "colombia_api_driver_basic",
-      "name": "Colombia - RUNT - Driver's License (Basic)",
+      "name": "Colombia - the official vehicle registry - Driver's License (Basic)",
       "nameES": "Colombia - Verificación de Licencia de Conducción (RUNT) (Básico)",
       "country": "Colombia",
       "url": "v3/co/runt/conductor",
@@ -6105,7 +6105,7 @@
       "name": "Global - Encrypt HumanID",
       "nameES": "Global - Encriptar HumanID",
       "country": "world",
-      "url": "/v2/zelf-proof/encrypt",
+      "url": "v2/human-id/encrypt",
       "method": "POST",
       "price": 0.84,
       "smartCheckPrice": 0.84,
@@ -6113,7 +6113,48 @@
       "group": "zelf",
       "smartCheckEnabled": false,
       "legacy": false,
-      "dependencies": []
+      "dependencies": [
+        {
+          "field": "faceBase64",
+          "type": "String",
+          "required": true
+        },
+        {
+          "field": "identifier",
+          "type": "String",
+          "required": true
+        },
+        {
+          "field": "publicData",
+          "type": "String",
+          "required": false
+        },
+        {
+          "field": "metadata",
+          "type": "String",
+          "required": false
+        },
+        {
+          "field": "tolerance",
+          "type": "String",
+          "required": false,
+          "enum": [
+            "REGULAR",
+            "SOFT",
+            "HARD"
+          ]
+        },
+        {
+          "field": "livenessLevel",
+          "type": "String",
+          "required": false,
+          "enum": [
+            "REGULAR",
+            "SOFT",
+            "HARD"
+          ]
+        }
+      ]
     },
     {
       "code": "world_api_dea",
@@ -7320,18 +7361,59 @@
     },
     {
       "code": "zelf-proof-liveness-active-user",
-      "name": "Zelf Proof with Liveness (Active user)",
+      "name": "Global - Encrypt HumanID with Liveness",
       "nameES": "Zelf Proof con Detección de Vida",
       "country": "world",
-      "url": "/v2/zelf-proof/encrypt-with-liveness-active-user",
-      "method": null,
+      "url": "v2/human-id/encrypt",
+      "method": "POST",
       "price": 0.4,
       "smartCheckPrice": 0.4,
       "baseCategory": "identity",
       "group": "zelf",
       "smartCheckEnabled": false,
       "legacy": false,
-      "dependencies": []
+      "dependencies": [
+        {
+          "field": "faceBase64",
+          "type": "String",
+          "required": true
+        },
+        {
+          "field": "identifier",
+          "type": "String",
+          "required": true
+        },
+        {
+          "field": "publicData",
+          "type": "String",
+          "required": false
+        },
+        {
+          "field": "metadata",
+          "type": "String",
+          "required": false
+        },
+        {
+          "field": "tolerance",
+          "type": "String",
+          "required": false,
+          "enum": [
+            "REGULAR",
+            "SOFT",
+            "HARD"
+          ]
+        },
+        {
+          "field": "livenessLevel",
+          "type": "String",
+          "required": false,
+          "enum": [
+            "REGULAR",
+            "SOFT",
+            "HARD"
+          ]
+        }
+      ]
     },
     {
       "code": "face_recognition_compare_with_liveness",
@@ -7427,7 +7509,7 @@
     },
     {
       "code": "face_recognition_liveness_score",
-      "name": "Global - Liveness Score (OpenCV)",
+      "name": "Global - Liveness Score",
       "nameES": "Global - Puntaje de Vitalidad (OpenCV)",
       "country": "world",
       "url": "v2/face-recognition/liveness-score",
@@ -7663,7 +7745,7 @@
       "name": "Document Liveness Detection",
       "nameES": "Detección de Vitalidad de Documento",
       "country": "world",
-      "url": "/document-liveness",
+      "url": "v2/document-liveness",
       "method": "POST",
       "price": 0.24,
       "smartCheckPrice": 0.24,
@@ -7671,7 +7753,138 @@
       "group": "verification",
       "smartCheckEnabled": true,
       "legacy": false,
-      "dependencies": []
+      "dependencies": [
+        {
+          "field": "image",
+          "type": "String",
+          "required": true
+        },
+        {
+          "field": "validateScreenReplay",
+          "type": "Boolean",
+          "required": false
+        },
+        {
+          "field": "validatePrintedCopy",
+          "type": "Boolean",
+          "required": false
+        },
+        {
+          "field": "validatePortraitSubstitution",
+          "type": "Boolean",
+          "required": false
+        },
+        {
+          "field": "validateDigitalManipulation",
+          "type": "Boolean",
+          "required": false
+        },
+        {
+          "field": "screenReplayCalibration",
+          "type": "String",
+          "required": false,
+          "enum": [
+            "SOFT",
+            "REGULAR",
+            "HARD"
+          ]
+        },
+        {
+          "field": "printedCopyCalibration",
+          "type": "String",
+          "required": false,
+          "enum": [
+            "SOFT",
+            "REGULAR",
+            "HARD"
+          ]
+        },
+        {
+          "field": "portraitSubstitutionCalibration",
+          "type": "String",
+          "required": false,
+          "enum": [
+            "SOFT",
+            "REGULAR",
+            "HARD"
+          ]
+        },
+        {
+          "field": "digitalManipulationCalibration",
+          "type": "String",
+          "required": false,
+          "enum": [
+            "SOFT",
+            "REGULAR",
+            "HARD"
+          ]
+        },
+        {
+          "field": "ignoreDocumentCroppedValidation",
+          "type": "Boolean",
+          "required": false
+        },
+        {
+          "field": "ignoreColourLessValidation",
+          "type": "Boolean",
+          "required": false
+        },
+        {
+          "field": "includeForensicReport",
+          "type": "Boolean",
+          "required": false
+        },
+        {
+          "field": "saveImage",
+          "type": "Boolean",
+          "required": false
+        },
+        {
+          "field": "documentValidationId",
+          "type": "String",
+          "required": false
+        }
+      ]
+    },
+    {
+      "code": "world_api_adverse_media",
+      "name": "Global - Adverse Media Screening",
+      "description": "Screen individuals or companies for adverse media and reputational risk across global news feeds.",
+      "country": "world",
+      "baseCategory": "background_check",
+      "url": "v2/media/google-rss",
+      "method": "GET",
+      "smartCheckEnabled": true,
+      "legacy": false,
+      "price": 0.3,
+      "smartCheckPrice": 0.3,
+      "dependencies": [
+        {
+          "field": "fullName",
+          "type": "String",
+          "required": false
+        },
+        {
+          "field": "documentType",
+          "type": "String",
+          "required": false
+        },
+        {
+          "field": "documentNumber",
+          "type": "String",
+          "required": false
+        },
+        {
+          "field": "country",
+          "type": "String",
+          "required": false
+        },
+        {
+          "field": "lang",
+          "type": "String",
+          "required": false
+        }
+      ]
     }
   ]
 }

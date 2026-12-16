@@ -1,7 +1,7 @@
 {
 	"name": "verifik",
 	"displayName": "Verifik",
-	"version": "0.1.5",
+	"version": "0.2.0",
 	"description": "Verify identities, companies, documents, and compliance risks across Latin America and globally. Includes the Verifik MCP server, OAuth account sign-in, interactive verification views, and KYC/KYB agent skills.",
 	"logo": "assets/logo.svg",
 	"suggestedPrompts": [

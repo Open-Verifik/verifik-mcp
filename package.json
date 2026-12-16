@@ -1,6 +1,6 @@
 {
 	"name": "@verifik/mcp",
-	"version": "0.1.5",
+	"version": "0.2.0",
 	"description": "Use Verifik identity verification, document checks, and background-screening APIs from Cursor, Claude Desktop, or any MCP client — across Latin America and worldwide.",
 	"main": "server.js",
 	"bin": {
@@ -23,6 +23,7 @@
 	"scripts": {
 		"start": "node server.js",
 		"start:http": "node http.js",
+		"build": "npm run build:ui && npm run build:workbench",
 		"build:ui": "node scripts/build-reports-ui.mjs",
 		"build:workbench": "node scripts/build-workbench-ui.mjs",
 		"test": "node --test tests/*.test.js",

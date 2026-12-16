@@ -7,7 +7,8 @@ const http = require("node:http");
 const { StreamableHTTPServerTransport } = require("@modelcontextprotocol/sdk/server/streamableHttp.js");
 
 const { version: packageVersion } = require("./package.json");
-const { loadConfig, loadHttpSettings, parseBooleanEnv } = require("./lib/config");
+const { loadConfig, loadHttpSettings, parseBooleanEnv, parseListEnv } = require("./lib/config");
+const { buildCatalogState } = require("./lib/catalog");
 const { renderLandingPage, LANDING_CSP, FAVICON_SVG } = require("./lib/landing-page");
 const { CatalogLru } = require("./lib/catalog-lru");
 const { TokenRateLimiter } = require("./lib/rate-limit");
@@ -218,7 +219,7 @@ const corsHeaders = (origin) => {
 		"access-control-allow-origin": origin,
 		"access-control-allow-methods": "POST, GET, DELETE, OPTIONS",
 		"access-control-allow-headers":
-			"Authorization, Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id, x-api-key, x-request-id, x-verifik-read-only",
+			"Authorization, Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id, x-api-key, x-request-id, x-verifik-read-only, x-verifik-country, x-verifik-base-category, x-verifik-codes, x-verifik-smartcheck-only",
 		"access-control-max-age": "600",
 		vary: "Origin",
 	};
@@ -253,6 +254,69 @@ const parseFormOrJsonBody = (rawText, contentType) => {
 		return out;
 	}
 	return JSON.parse(rawText);
+};
+
+/**
+ * Build a lightweight per-request filtered view over a cached tenant CatalogCache
+ * so hosted HTTP query/header filters (`country`, `base_category`, `codes`, `smartcheck_only`)
+ * slice the tenant's cached features without mutating the shared LRU entry or re-fetching upstream.
+ *
+ * @param {import("./lib/catalog").CatalogCache} baseCatalogCache
+ * @param {import("./lib/types").McpConfig} filteredConfig
+ */
+const createFilteredCatalogView = (baseCatalogCache, filteredConfig) => {
+	const baseState = baseCatalogCache?.state || null;
+	const sourceFeatures = Array.isArray(baseState?.allFeatures)
+		? baseState.allFeatures
+		: Array.isArray(baseState?.features)
+			? baseState.features
+			: [];
+	const filteredState = baseState
+		? buildCatalogState(sourceFeatures, filteredConfig, baseState.grantedFeatureCodes ?? null, {
+				source: baseState.source || "live",
+				loadedAt: baseState.loadedAt,
+				allFeatures: sourceFeatures,
+			})
+		: null;
+
+	return {
+		config: filteredConfig,
+		state: filteredState,
+		degraded: baseCatalogCache?.degraded || null,
+		isAuthDegraded: () => Boolean(baseCatalogCache?.isAuthDegraded?.()),
+		onToolsChanged: () => () => {},
+		getState: async () => {
+			if (filteredState) return filteredState;
+			const loaded = await baseCatalogCache.getState();
+			const raw = Array.isArray(loaded?.allFeatures) ? loaded.allFeatures : loaded?.features || [];
+			return buildCatalogState(raw, filteredConfig, loaded?.grantedFeatureCodes ?? null, {
+				source: loaded?.source || "live",
+				loadedAt: loaded?.loadedAt,
+				allFeatures: raw,
+			});
+		},
+		getStateForList: async () => {
+			if (filteredState) return filteredState;
+			const loaded = baseCatalogCache.getStateForList
+				? await baseCatalogCache.getStateForList()
+				: await baseCatalogCache.getState();
+			if (!loaded) return null;
+			const raw = Array.isArray(loaded?.allFeatures) ? loaded.allFeatures : loaded?.features || [];
+			return buildCatalogState(raw, filteredConfig, loaded?.grantedFeatureCodes ?? null, {
+				source: loaded?.source || "live",
+				loadedAt: loaded?.loadedAt,
+				allFeatures: raw,
+			});
+		},
+		findFeatureByCode: (code) => {
+			if (!filteredState) return null;
+			return filteredState.features.find((feature) => feature.code === code) || null;
+		},
+		resolveFeatureByToolName: (toolName) => {
+			if (!filteredState) return null;
+			return filteredState.registry.toolNameToFeature.get(toolName) || null;
+		},
+	};
 };
 
 /**
@@ -871,6 +935,10 @@ const createHttpServer = (options = {}) => {
 			}
 
 			const requestUrl = new URL(req.url || MCP_PATH, "http://localhost");
+			const headerValue = (name) => {
+				const raw = req.headers[name];
+				return typeof raw === "string" ? raw : undefined;
+			};
 			const oauthReadOnly =
 				resolvedCredential.authType === "oauth" &&
 				resolvedCredential.scopes.includes("mcp:read") &&
@@ -879,14 +947,55 @@ const createHttpServer = (options = {}) => {
 				baseConfig.readOnly ||
 				oauthReadOnly ||
 				parseBooleanEnv(requestUrl.searchParams.get("read_only") || undefined, false) ||
-				parseBooleanEnv(
-					typeof req.headers["x-verifik-read-only"] === "string" ? req.headers["x-verifik-read-only"] : undefined,
-					false
-				);
-			const serverConfig = readOnly === baseConfig.readOnly ? baseConfig : { ...baseConfig, readOnly };
+				parseBooleanEnv(headerValue("x-verifik-read-only"), false);
+
+			const requestCountry = parseListEnv(
+				requestUrl.searchParams.get("country") || headerValue("x-verifik-country")
+			);
+			const requestBaseCategory = parseListEnv(
+				requestUrl.searchParams.get("base_category") || headerValue("x-verifik-base-category")
+			);
+			const requestCodes = parseListEnv(
+				requestUrl.searchParams.get("codes") || headerValue("x-verifik-codes")
+			);
+			const rawSmartCheckOnly =
+				requestUrl.searchParams.get("smartcheck_only") ?? headerValue("x-verifik-smartcheck-only");
+			const smartCheckOnly =
+				rawSmartCheckOnly !== null && rawSmartCheckOnly !== undefined && rawSmartCheckOnly !== ""
+					? parseBooleanEnv(rawSmartCheckOnly, baseConfig.smartCheckOnly)
+					: baseConfig.smartCheckOnly;
+
+			const countryFilter = requestCountry.length ? requestCountry : baseConfig.countryFilter;
+			const baseCategoryFilter = requestBaseCategory.length
+				? requestBaseCategory
+				: baseConfig.baseCategoryFilter;
+			const codeAllowlist = requestCodes.length ? requestCodes : baseConfig.codeAllowlist;
+
+			const hasCatalogFilterOverride =
+				requestCountry.length > 0 ||
+				requestBaseCategory.length > 0 ||
+				requestCodes.length > 0 ||
+				smartCheckOnly !== baseConfig.smartCheckOnly;
+
+			const serverConfig =
+				readOnly === baseConfig.readOnly && !hasCatalogFilterOverride
+					? baseConfig
+					: {
+							...baseConfig,
+							readOnly,
+							countryFilter,
+							baseCategoryFilter,
+							codeAllowlist,
+							smartCheckOnly,
+						};
+
+			const requestCatalogCache = hasCatalogFilterOverride
+				? createFilteredCatalogView(loaded.catalogCache, serverConfig)
+				: loaded.catalogCache;
+
 			const mcpServer = buildServer({
 				config: serverConfig,
-				catalogCache: loaded.catalogCache,
+				catalogCache: requestCatalogCache,
 				log: () => {},
 				listChanged: false,
 				maxResultChars: settings.maxResultChars,
@@ -978,5 +1087,6 @@ module.exports = {
 	createHttpServer,
 	startHttpServer,
 	extractCredential,
+	createFilteredCatalogView,
 	main,
 };

@@ -2,9 +2,13 @@
 
 Hosted Streamable HTTP. Use this when the machine can reach `https://mcp.verifik.co`.
 
-Until OAuth exists, the hosted URL needs an `Authorization: Bearer` header on every request. There is no browser sign-in.
+You can authenticate either via **OAuth 2.1 PKCE browser sign-in** (add the URL without headers and complete sign-in when prompted) or by passing an `Authorization: Bearer` header on every request:
 
 ```bash
+# Option A: OAuth 2.1 browser sign-in
+claude mcp add --transport http verifik https://mcp.verifik.co/mcp
+
+# Option B: Direct API token header (supports per-request filters like ?country=CO&read_only=1)
 claude mcp add --transport http verifik https://mcp.verifik.co/mcp \
   --header "Authorization: Bearer $VERIFIK_API_TOKEN"
 ```

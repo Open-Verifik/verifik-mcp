@@ -16,6 +16,10 @@ const {
 } = require("../lib/reports-tools");
 const { CURATED_TOOL_DEFINITIONS } = require("../lib/curated-tools");
 const { WORKBENCH_TOOL_DEFINITIONS } = require("../lib/workbench-app");
+const { SMARTENROLL_TOOL_DEFINITIONS } = require("../lib/smartenroll-tools");
+const { SMARTSCAN_TOOL_DEFINITIONS } = require("../lib/smartscan-tools");
+const { WEBHOOK_TOOL_DEFINITIONS } = require("../lib/webhook-tools");
+const { FLEET_PLANS_TOOL_DEFINITIONS } = require("../lib/fleet-plans-tools");
 
 const ENV_KEYS = [
 	"VERIFIK_API_TOKEN",
@@ -177,6 +181,10 @@ describe("startup and catalog fallback", { concurrency: false }, () => {
 			"verifik_list_catalog",
 			...WORKBENCH_TOOL_DEFINITIONS.map((tool) => tool.name),
 			...CURATED_TOOL_DEFINITIONS.map((tool) => tool.name),
+			...SMARTENROLL_TOOL_DEFINITIONS.map((tool) => tool.name),
+			...SMARTSCAN_TOOL_DEFINITIONS.map((tool) => tool.name),
+			...WEBHOOK_TOOL_DEFINITIONS.map((tool) => tool.name),
+			...FLEET_PLANS_TOOL_DEFINITIONS.map((tool) => tool.name),
 			...REPORTS_TOOL_DEFINITIONS.map((tool) => tool.name),
 			...REPORTS_APP_TOOL_DEFINITIONS.map((tool) => tool.name),
 		].sort();

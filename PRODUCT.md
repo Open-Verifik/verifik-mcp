@@ -28,9 +28,9 @@ Hosted at `https://mcp.verifik.co/mcp`. Tokens are created in Smart-Agent (`http
 
 ## Capabilities and Constraints
 
-- Public `GET` and `HEAD` `/` return the landing page. `GET /favicon.svg` returns the mark. `GET /healthz` returns `{ status, version }`. `/mcp` requires `Authorization: Bearer <token>` or `x-api-key`. Unknown paths return JSON 404.
-- Per-request read-only: `?read_only=1` or `x-verifik-read-only: true`. Process filters: `VERIFIK_MCP_READ_ONLY`, `VERIFIK_MCP_COUNTRY`, `VERIFIK_MCP_BASE_CATEGORY`, `VERIFIK_MCP_CODES`, `VERIFIK_MCP_SMARTCHECK_ONLY`.
-- No browser sign-in and no toolset query parameter.
+- Public `GET` and `HEAD` `/` return the landing page. `GET /favicon.svg` returns the mark. `GET /healthz` returns `{ status, version }`. OAuth 2.1 discovery & flow endpoints live at `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `/oauth/register`, `/oauth/authorize`, and `/oauth/token` (PKCE S256 + Dynamic Client Registration, scopes `mcp:read`, `mcp:verify`, `mcp:sandbox`). `/mcp` accepts an OAuth 2.1 Bearer token, `Authorization: Bearer <api-token>`, or `x-api-key`. Unknown paths return JSON 404.
+- Per-request filters on `/mcp`: `?read_only=1`, `?country=`, `?base_category=`, `?codes=`, `?smartcheck_only=1`, and headers `x-verifik-read-only`, `x-verifik-country`, `x-verifik-base-category`, `x-verifik-codes`, `x-verifik-smartcheck-only`. Process defaults: `VERIFIK_MCP_READ_ONLY`, `VERIFIK_MCP_COUNTRY`, `VERIFIK_MCP_BASE_CATEGORY`, `VERIFIK_MCP_CODES`, `VERIFIK_MCP_SMARTCHECK_ONLY`.
+- Built-in toolsets: 2 meta tools, 1 Workbench MCP App launcher (`ui://verifik/workbench.html`), 8 curated verification tools, 13 SmartEnroll & HumanID tools, 8 SmartScan & Document Liveness tools, 10 Core Webhook tools, 5 Unified Plans & SmartFleet tools, and 15 model-facing + 4 app-only Reports B2C tools (`ui://reports/vehicle-report.html`), plus the caller's live AppFeature catalog (184 bundled snapshot endpoints).
 - Verified public figures only: 409 APIs, 51 countries, 15M+ validations.
 - Assumptions, because the request already answered the product interview and no separate reply was available: the primary audience is the developer installing the hosted server, and the stack is the existing Node process.
 
