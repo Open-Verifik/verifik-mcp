@@ -1,7 +1,12 @@
 # ChatGPT
 
-ChatGPT custom connectors need a remote MCP URL and a browser sign-in. Verifik's hosted endpoint is `https://mcp.verifik.co/mcp`, and it accepts `Authorization: Bearer` or `x-api-key`. That is enough for Claude Code, Cursor, and VS Code. ChatGPT's connector screen needs a sign-in flow, which this server does not provide yet.
+ChatGPT custom MCP connectors connect to `https://mcp.verifik.co/mcp` using **OAuth 2.1 PKCE with Dynamic Client Registration**.
 
-Do not paste `npx` into a ChatGPT connector. It will not run a local process.
+1. In ChatGPT, open **Settings → Connectors → Add custom MCP connector**.
+2. Enter the server URL: `https://mcp.verifik.co/mcp`.
+3. Complete the browser OAuth 2.1 sign-in flow when prompted (discovery is served at `/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server`).
+4. Authorize using your Verifik API token from [Smart-Agent](https://ai.verifik.co) → **Settings → API Tokens**, choosing the scopes you want (`mcp:read`, `mcp:verify`, `mcp:sandbox`).
 
-Until sign-in exists, use Cursor, VS Code, Claude Desktop, Claude Code, Windsurf, Codex, or Zed. Claude Code, Cursor, and VS Code can use the hosted URL. The others can use the local server in this folder. Create the token in [Smart-Agent](https://ai.verifik.co) → Settings → API Tokens.
+You can also append per-request catalog filters to the URL, for example `https://mcp.verifik.co/mcp?country=CO,MX&read_only=1`.
+
+Do not paste `npx` into a ChatGPT connector — remote connectors use the hosted Streamable HTTP endpoint.

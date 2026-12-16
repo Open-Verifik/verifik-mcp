@@ -1,13 +1,125 @@
-# Verifik MCP endpoint catalog
+# Verifik MCP tool & endpoint catalog
 
-Generated from `data/catalog-snapshot.json` (183 non-legacy endpoints).
+Generated from built-in toolsets (68 tools) and `data/catalog-snapshot.json` (184 non-legacy AppFeature endpoints).
 Regenerate with:
 
 ```bash
 node scripts/generate-endpoints-doc.mjs
 ```
 
-Each row is one MCP tool when your account has access. Prices are per successful API call (USD credits).
+Prices in the AppFeature catalog tables are per successful API call (USD credits). All descriptions are scrubbed to refer generically to official sources.
+
+## Built-in Platform & Curated Toolsets {#built-in-toolsets}
+
+### Server Meta Tools (2)
+
+| Tool | Access | Description |
+| --- | --- | --- |
+| `verifik_list_catalog` | Read-only | List the identity, vehicle, business, and background-check tools on this account. Free: it does not charge credits. Filter by country, baseCategory, or feature code before calling a paid lookup. |
+| `verifik_get_feature` | Read-only | Return the input schema, country, and credit price for one Verifik feature code. Free: it does not charge credits. Call it before a paid lookup when the tool description is not enough. |
+
+### Curated Verification & Workbench Tools (9)
+
+| Tool | Access | Description |
+| --- | --- | --- |
+| `verifik_open_workbench` | Read-only | Open the interactive Verifik Workbench showing account status, mode (sandbox/live), credit balance, and recent service catalog summary. Read-only and free; all arguments are optional so entrypoint launches with {} render immediately. |
+| `verifik_account_status` | Read-only | Inspect the authenticated Verifik account mode (sandbox or live), available credit balance, active unified subscription plan tier, active OAuth scopes, and loaded catalog count. Free: does not charge credits. |
+| `verifik_list_services` | Read-only | Search and discover supported Verifik verification services, countries, required parameters, and per-call credit pricing. Free: does not charge credits. |
+| `verifik_verify_citizen` | Read-only | Verify a citizen identity record across supported Latin American and global countries by resolving the matching official registry check on this account. Paid in live mode; free in sandbox mode. |
+| `verifik_verify_company` | Read-only | Verify a company or legal entity registration across supported countries by resolving the matching business registry check on this account. Paid in live mode; free in sandbox mode. |
+| `verifik_document_liveness` | Write | Inspect an ID document image for screen replay, printed copy, portrait substitution, and digital manipulation with configurable calibration levels. Paid per enabled validation. |
+| `verifik_adverse_media` | Read-only | Screen an individual or company for adverse media and reputational risk globally or in Colombia. Send either fullName OR documentType + documentNumber (mutually exclusive). Paid in live mode; free in sandbox mode. |
+| `verifik_compliance_brief` | Write | Compute a deterministic VerificationScore and bilingual (EN/ES) compliance summary from obtained checks or a stored SmartReport via POST /v2/score/verification. |
+| `verifik_smart_report_summary` | Read-only | Inspect recent SmartReport runs or a specific SmartReport ID, including status, row counts, and summary metadata. Free: does not charge credits. |
+
+### SmartEnroll & HumanID Tools (13)
+
+| Tool | Access | Description |
+| --- | --- | --- |
+| `verifik_list_projects` | Read-only | List SmartEnroll and HumanID projects on this Verifik account with optional name search and pagination. Free: does not charge credits. |
+| `verifik_get_project` | Read-only | Retrieve a single SmartEnroll project by ID, including linked projectFlows, branding, allowedCountries, defaultLanguage, and retentionPolicy. Free: does not charge credits. |
+| `verifik_create_project` | Write | Create a unified SmartEnroll + HumanID project with branding, allowedCountries, defaultLanguage, and retentionPolicy. |
+| `verifik_update_project` | Write | Update an existing SmartEnroll project's name, branding, allowedCountries, defaultLanguage, contactEmail, or retentionPolicy. |
+| `verifik_seed_demo_project` | Write | Seed the preconfigured Driver KYC & HumanID demo SmartEnroll project and flow in the authenticated account for fast sandbox testing. |
+| `verifik_list_project_flows` | Read-only | List SmartEnroll project flows, optionally filtered by project ID, type, or status. Free: does not charge credits. |
+| `verifik_get_project_flow` | Read-only | Retrieve a SmartEnroll project flow configuration by ID, including documents.documentLiveness, liveness, humanAuthn, storage.provider, integrations.webhook, signUpForm, and onboardingSettings. Free: does not charge credits. |
+| `verifik_update_project_flow` | Write | Customize a SmartEnroll project flow via PUT /v3/project-flows/:id, including Step 2 Document Liveness, biometric liveness, HumanID (humanAuthn), storage provider, webhook integration, signUpForm, and onboardingSettings. |
+| `verifik_list_app_registrations` | Read-only | List SmartEnroll KYC enrollment sessions (AppRegistrations) with optional filtering by project, projectFlow, status, email, or search term. Free: does not charge credits. |
+| `verifik_get_app_registration` | Read-only | Retrieve a single SmartEnroll enrollment session (AppRegistration) by ID, including verification step statuses, document validation, biometric liveness, HumanID status, and manual review history. Free: does not charge credits. |
+| `verifik_app_registration_stats` | Read-only | Get aggregated SmartEnroll enrollment metrics (conversion, completion, failure, and status breakdown) optionally scoped by project, projectFlow, or date range. Free: does not charge credits. |
+| `verifik_sync_app_registration` | Write | Recompute and synchronize an AppRegistration status, or apply an adminOverride manual approval/rejection decision with an audit note. |
+| `verifik_resend_enrollment_link` | Write | Resend the SmartEnroll onboarding invitation link to the enrollee via their configured email or phone channel. |
+
+### SmartScan & Document Liveness Tools (8)
+
+| Tool | Access | Description |
+| --- | --- | --- |
+| `verifik_list_document_scans` | Read-only | List SmartScan document validation records with search, status, documentType, hasDocumentLiveness, livenessStatus ('live', 'spoof', 'none'), and pagination filters. Free: does not charge credits. |
+| `verifik_document_scans_summary` | Read-only | Get aggregated SmartScan KPI counts including total validations, status breakdown, and Document Liveness pass/spoof counts. Free: does not charge credits. |
+| `verifik_get_document_scan` | Read-only | Retrieve a single SmartScan document validation record by ID, including OCR extraction fields, presigned document URLs, official registry match results, and populated Document Liveness forensics. Free: does not charge credits. |
+| `verifik_manual_verify_scan` | Write | Record a manual compliance approval or rejection decision on a SmartScan document validation record. |
+| `verifik_manual_name_review` | Write | Record a manual name-match review decision on a SmartScan document validation record when OCR name and official registry name differ. |
+| `verifik_list_document_liveness` | Read-only | List stored Document Liveness & Forensics checks with optional filtering by isLive verdict, documentValidation ID, and pagination. Free: does not charge credits. |
+| `verifik_get_document_liveness` | Read-only | Retrieve a single Document Liveness & Forensics record by ID, including screen replay, printed copy, portrait substitution, and digital manipulation scores. Free: does not charge credits. |
+| `verifik_delete_document_liveness` | Destructive (`confirm: true`) | Permanently delete a stored Document Liveness record by ID. Destructive: requires confirm: true. |
+
+### Core Webhooks & Delivery Logs Tools (12)
+
+| Tool | Access | Description |
+| --- | --- | --- |
+| `verifik_list_webhooks` | Read-only | List core Verifik platform webhooks (SmartEnroll, SmartScan, Document Liveness, SmartFleet, SmartBatch) with optional delivery statistics window. Free: does not charge credits. |
+| `verifik_get_webhook` | Read-only | Retrieve a single core webhook by ID, including linked project flows, subscribed events, signingSecretPreview, timeoutMs, and optional delivery statistics. Free: does not charge credits. |
+| `verifik_create_webhook` | Write | Create a core Verifik webhook endpoint with optional event subscriptions, projectFlow links, failure notifications, and delivery timeout. Returns a one-time HMAC-SHA256 signingSecret on creation when enabled. |
+| `verifik_update_webhook` | Write | Update an existing core webhook's URL, active state, event subscriptions, linked/unlinked projectFlows, notifications, or delivery timeout. |
+| `verifik_delete_webhook` | Destructive (`confirm: true`) | Permanently delete a core webhook and unlink it from associated project flows. Destructive: requires confirm: true. |
+| `verifik_rotate_webhook_secret` | Destructive (`confirm: true`) | Rotate the HMAC-SHA256 signing secret (`whsec_...`) for a core webhook. Retains the previous secret for a 24-hour dual-signature grace period. Destructive: requires confirm: true. |
+| `verifik_test_webhook` | Write | Send a synchronous test webhook event to a URL (optionally signed with an existing webhookId's HMAC secret) and inspect HTTP status, latency, and headers sent. |
+| `verifik_list_webhook_events` | Read-only | List core webhook delivery logs filtered by webhook, projectFlow, appRegistration, event type, or delivery status. Free: does not charge credits. |
+| `verifik_get_webhook_event` | Read-only | Retrieve a single webhook delivery event by ID, including payload, HTTP status, latency, and all retry attempts (`allSameEvents=true`). Free: does not charge credits. |
+| `verifik_resend_webhook_event` | Write | Manually resend a failed or historical webhook delivery event synchronously and inspect the delivery result. |
+| `verifik_list_webhook_event_types` | Read-only | Browse and search the canonical offline catalog of all Verifik webhook event types across Core Platform (core_v2), SmartAccess Auth (smart_access_v3), and Reports B2C (reports_b2c_v3), including summaries, subscription wildcards, and terminal/retention flags. Free, offline-instant, and does not call the Verifik API. |
+| `verifik_describe_webhook_event` | Read-only | Inspect the complete machine-readable contract for any Verifik webhook event: trigger conditions, edge cases, HMAC-SHA256 signing & retry rules, sample HTTP headers, exact JSON payload, field-by-field schema, recommended handler actions, subscription patterns, and docs links. Accepts full type, unprefixed suffix, flow-prefixed name, or slug. Free, offline-instant, and does not call the Verifik API. |
+
+### Unified Subscription Plans & SmartFleet Tools (5)
+
+| Tool | Access | Description |
+| --- | --- | --- |
+| `verifik_list_subscription_plans` | Read-only | List Verifik unified global subscription plan tiers (SmartBasic, SmartPlus, SmartBusiness, SmartEnterprise) including monthly pricing, credit allocations, and per-product discounts across SmartCheck, SmartEnroll, SmartAccess, SmartFleet, SmartScan, and Document Liveness. Free: does not charge credits. |
+| `verifik_get_my_subscription` | Read-only | Retrieve the authenticated account's active unified subscription plan, discount rates, billing cycle, and renewal status via GET /v2/client-subscription-plans. Free: does not charge credits. |
+| `verifik_fleet_list_assets` | Read-only | List vehicles and drivers registered in SmartFleet compliance monitoring with optional country, type, group, search, and pagination filters. Free: does not charge credits. |
+| `verifik_fleet_list_alerts` | Read-only | List SmartFleet monitoring alerts (expiring insurance, technical inspections, traffic fines, license status changes) with optional severity, alertType, acknowledged, and pagination filters. Free: does not charge credits. |
+| `verifik_fleet_list_watch_rules` | Read-only | List configured SmartFleet scheduled watch rules (check types, frequencies, delivery channels, and scope). Free: does not charge credits. |
+
+### Vehicle Reports B2C Tools (Model-Facing) (15)
+
+| Tool | Access | Description |
+| --- | --- | --- |
+| `reports_list_products` | Read-only | List available Verifik B2C vehicle report products (e.g. co_vehicle_basic, co_vehicle_full), pricing in COP, required input fields, and included data blocks. Public endpoint — free, no token or credits required. |
+| `reports_list_packs` | Read-only | List prepaid multi-report credit packs with bundle discounts and unit pricing in COP. Public endpoint — free, no token or credits required. |
+| `reports_preview_plate` | Read-only | Check whether a Colombian vehicle plate exists in the official vehicle registry and preview masked availability across data blocks before buying a full report. Automatically solves the SHA-256 Proof-of-Work challenge. Public endpoint — does not charge credits. |
+| `reports_get_sandbox_report` | Read-only | Fetch a deterministic simulated Colombian vehicle report (clean, warnings, or alerts) with diagnostic score, verdict cards, blocks, and audit trail, rendered in the interactive Vehicle Report MCP App. Public endpoint — free, does not charge credits. |
+| `reports_generate_vehicle_report` | Write | Generate a full or basic Colombian vehicle report via headless API (billing via voucher or API credits, or sandbox=true for free testing). Always sets createdByChannel='mcp'. Supports sync or async mode and renders the interactive Vehicle Report MCP App. |
+| `reports_get_order` | Read-only | Fetch status, step states, verification hash, PDF/share URLs, and localized composedReport for a Reports B2C order by ID, rendered in the interactive Vehicle Report MCP App. |
+| `reports_list_orders` | Read-only | List recent Reports B2C vehicle report orders for the authenticated account with status, productCode, plate, and payment metadata. |
+| `reports_export_pdf_url` | Write | Render (or return cached) signed PDF download URL for a completed or partial Reports B2C order. |
+| `reports_create_share_link` | Write | Create or regenerate a public shareable report URL for a completed or partial Reports B2C order. |
+| `reports_list_vouchers` | Read-only | Return prepaid Reports B2C voucher balances per product code and recent voucher ledger entries for the authenticated account. |
+| `reports_list_webhooks` | Read-only | List configured Reports B2C webhook endpoints, subscribed lifecycle events, masked secret previews, and last delivery status. |
+| `reports_ask_support_qa` | Read-only | Query the bilingual Verifik Reports knowledge base and live pricing catalog (BM25 + Colombian vehicle/payment synonyms + live order diagnostics when authenticated with orderId/packOrderId/plate). Works publicly without a token or with a Bearer token for live order troubleshooting. |
+| `reports_create_support_ticket` | Write | Create a tracked support ticket in Verifik's unified SupportTicket system with optional linked report order, pack order, or plate context and optional urgent SLA escalation (1h continuous response). |
+| `reports_list_support_tickets` | Read-only | List support tickets for the authenticated Verifik account (including tickets opened via /soporte, MCP, or support@mg.verifik.co) with SLA deadlines and linked context. |
+| `reports_update_support_ticket` | Write | Append a reply thread to an existing support ticket or promote an open ticket to Urgent/Critical priority (1h continuous SLA + immediate on-call alerts). |
+
+### Vehicle Reports B2C Tools (App-Only UI Helpers) (4)
+
+| Tool | Access | Description |
+| --- | --- | --- |
+| `reports_app_get_order` | Read-only | App-only tool for polling async/partial report orders and switching EN/ES localization inside the Vehicle Report view. |
+| `reports_app_get_sandbox_report` | Read-only | App-only tool for switching EN/ES localization of a sandbox vehicle report inside the Vehicle Report view. |
+| `reports_app_export_pdf` | Write | App-only tool to generate or retrieve a PDF URL for an order directly from the Vehicle Report view. |
+| `reports_app_create_share_link` | Write | App-only tool to create or retrieve a public share URL directly from the Vehicle Report view. |
+
+## AppFeature Verification Catalog {#catalog}
 
 ## Argentina {#argentina}
 
@@ -165,9 +277,9 @@ Each row is one MCP tool when your account has access. Prices are per successful
 
 | Tool | Description | Method & path | Price |
 | --- | --- | --- | --- |
-| `colombia_api_contraloria_certificate` | Colombia - Contraloría Certificate | `GET` `v2/co/contraloria/certificado` | $0.30 |
 | `colombia_api_criminal_history` | Colombia - Disciplinary Records in Colombia (attorney's office) | `GET` `v2/co/procuraduria/antecedentes` | $0.30 |
 | `api_colombia_contracts` | Colombia - Public Contracts | `GET` `v2/co/contracts` | $0.30 |
+| `colombia_api_contraloria_certificate` | Colombia - the official fiscal registry Certificate | `GET` `v2/co/contraloria/certificado` | $0.30 |
 | `colombia_api_copnia` | COPNIA | `GET` `v2/co/copnia` | $0.20 |
 | `colombia_api_copnia_license` | COPNIA LICENSE | `GET` `v2/co/copnia/matricula` | $0.20 |
 
@@ -177,8 +289,8 @@ Each row is one MCP tool when your account has access. Prices are per successful
 | --- | --- | --- | --- |
 | `colombia_api_dian` | Colombia - Colombia DIAN Verification | `GET` `v2/co/company/dian` | $0.30 |
 | `colombia_api_dian_invoicer` | Colombia - Colombia Legal Invoicer Verification | `GET` `v2/co/company/dian/invoicer` | $0.30 |
-| `colombia_api_rues_full_v3` | Colombia - RUES Complete Business Validation (v3) | `GET` `v3/co/rues-complete` | $0.40 |
-| `colombia_api_rues_v3` | Colombia — RUES business lookup (v3) | `GET` `v3/co/rues` | $0.30 |
+| `colombia_api_rues_full_v3` | Colombia - the official business registry Complete Business Validation (v3) | `GET` `v3/co/rues-complete` | $0.40 |
+| `colombia_api_rues_v3` | Colombia — the official business registry business lookup (v3) | `GET` `v3/co/rues` | $0.30 |
 
 ### certificates
 
@@ -197,24 +309,24 @@ Each row is one MCP tool when your account has access. Prices are per successful
 
 | Tool | Description | Method & path | Price |
 | --- | --- | --- | --- |
-| `colombia_api_adres` | Colombia — ADRES affiliation | `GET` `v2/co/adres` | $0.30 |
 | `colombia_api_affiliations` | Colombia — Health & social security affiliations | `GET` `v2/co/afiliaciones` | $0.30 |
+| `colombia_api_adres` | Colombia — the official health-affiliation registry affiliation | `GET` `v2/co/adres` | $0.30 |
 | `colombia_api_rethus` | Professional Healthcare Physicians Verification | `GET` `v2/co/cedula/rethus` | $0.30 |
 
 ### identity
 
 | Tool | Description | Method & path | Price |
 | --- | --- | --- | --- |
-| `colombia_api_identity_lookup_by_name` | Colombia - Citizen Lookup by Name (SCCRC) | `GET` `v2/co/cedula/by-name` | $0.30 |
-| `colombia_api_identity_lookup_procuraduria` | Colombia - Citizen Lookup via Procuraduría | `GET` `v2/co/procuraduria` | $0.30 |
-| `colombia_api_identity_lookup_registraduria` | Colombia - Citizen Lookup via Registraduría (SCCRC) | `GET` `v2/co/cedula/registraduria` | $0.30 |
-| `colombia_api_registraduria_serial` | Colombia - Civil Registry Lookup by Serial (SCCRC) | `GET` `v2/co/registraduria/serial` | $0.30 |
+| `colombia_api_identity_lookup_by_name` | Colombia - Citizen Lookup by Name | `GET` `v2/co/cedula/by-name` | $0.30 |
+| `colombia_api_identity_lookup_registraduria` | Colombia - Citizen Lookup via the official civil registry | `GET` `v2/co/cedula/registraduria` | $0.30 |
+| `colombia_api_identity_lookup_procuraduria` | Colombia - Citizen Lookup via the official disciplinary registry | `GET` `v2/co/procuraduria` | $0.30 |
+| `colombia_api_registraduria_serial` | Colombia - Civil Registry Lookup by Serial | `GET` `v2/co/registraduria/serial` | $0.30 |
 | `colombia_api_identity_lookup` | Colombia - Colombian Citizen | `GET` `v2/co/cedula` | $0.30 |
 | `colombia_special_api_police_identity_lookup` | Colombia - Colombian Police Record Check | `GET` `v2/co/policia/consultar` | $0.30 |
-| `colombia_inpec_lookup` | Colombia - INPEC Prison Records Check | `GET` `v2/co/inpec` | $0.30 |
-| `colombia_api_registraduria_matrimonio` | Colombia - Marriage Civil Registry (SCCRC) | `GET` `v2/co/registraduria/matrimonio` | $0.40 |
+| `colombia_api_registraduria_matrimonio` | Colombia - Marriage Civil Registry | `GET` `v2/co/registraduria/matrimonio` | $0.40 |
 | `colombia_api_police_rnmc_premium` | Colombia - Police RNMC premium (CC) | `GET` `v2/co/policia/rnmc/premium` | $1.20 |
 | `colombia_api_rui` | Colombia - RUI Classification | `GET` `v2/co/rui` | $0.30 |
+| `colombia_inpec_lookup` | Colombia - the official custody registry Prison Records Check | `GET` `v2/co/inpec` | $0.30 |
 | `colombia_api_police_rnmc` | Colombia - Verify Police Compliance with Corrective Measures | `GET` `v2/co/policia/rnmc` | $0.30 |
 | `colombia_api_identity_ce_foreigner_id` | Colombia — CE (Cédula de Extranjería) | `GET` `v2/co/foreigner-id/ce` | $0.30 |
 | `colombia_api_judicial_records` | Colombia — Judicial records (court files / expedientes) | `GET` `v2/co/rama/juzgado/expedientes` | $0.30 |
@@ -224,9 +336,9 @@ Each row is one MCP tool when your account has access. Prices are per successful
 | `colombia_api_identity_pep_foreigner_id` | Colombia — PEP (Special Stay Permit) | `GET` `v2/co/foreigner-id/pep` | $0.30 |
 | `colombia_pep_lookup` | Colombia — Politically exposed persons (PEP) lookup | `GET` `v2/co/politically-exposed-persons` | $0.30 |
 | `colombia_api_identity_ppt_foreigner_id` | Colombia — PPT (Temporary Protection Permit) | `GET` `v2/co/foreigner-id/ppt` | $0.30 |
-| `colombia_api_registraduria_certificate` | Colombia — Registraduría ID validity certificate (CC) | `GET` `v2/co/registraduria/certificado` | $0.30 |
 | `colombia_sigep_by_number` | Colombia — SIGEP lookup by document | `GET` `v2/co/sigep/number` | $0.30 |
 | `colombia_sigep_by_name` | Colombia — SIGEP lookup by full name | `GET` `v2/co/sigep/name` | $0.30 |
+| `colombia_api_registraduria_certificate` | Colombia — the official civil registry ID validity certificate (CC) | `GET` `v2/co/registraduria/certificado` | $0.30 |
 | `ip_lookup` | IP Geolocation Lookup | `GET` `v2/ip-lookup` | $0.30 |
 
 ### judicial
@@ -253,19 +365,19 @@ Each row is one MCP tool when your account has access. Prices are per successful
 | `colombia_api_vehicle_sinister_fasecolda_by_plate` | Colombia - Claims Verification | `GET` `v2/co/fasecolda/sinister` | $0.40 |
 | `colombia_api_vehicle_fines_medellin` | Colombia - Medellin Transit Fines | `GET` `v2/co/medellin/vehicle/fines` | $0.30 |
 | `colombia_api_pico_placa` | Colombia - Pico y Placa | `GET` `v2/co/vehiculo/pico-y-placa` | $0.30 |
-| `colombia_api_driver_basic` | Colombia - RUNT - Driver's License (Basic) | `GET` `v3/co/runt/conductor` | $0.30 |
-| `colombia_api_driver` | Colombia - RUNT - Driver's License (Premium) | `GET` `v2/co/runt/conductor` | $0.60 |
-| `colombia_api_simit_agreements` | Colombia - SIMIT - Agreements | `GET` `v2/co/simit/acuerdos` | $0.30 |
-| `colombia_api_simit_subpoenas` | Colombia - SIMIT - Fines | `GET` `v2/co/simit/comparendos` | $0.30 |
-| `colombia_api_simit_complete` | Colombia - SIMIT - General query by identification document | `GET` `v2/co/simit/consultar` | $0.30 |
-| `colombia_api_simit_plate` | Colombia - SIMIT - General query by plate number | `GET` `v2/co/simit/consultar/placa` | $0.30 |
-| `colombia_api_simit_suspensions` | Colombia - SIMIT - License suspensions | `GET` `v2/co/simit/suspensiones` | $0.30 |
-| `colombia_api_simit_resolutions` | Colombia - SIMIT - Resolutions | `GET` `v2/co/simit/resoluciones` | $0.30 |
-| `colombia_api_simit_subpoenas_details` | Colombia - SIMIT Subpoena Details | `GET` `v2/co/simit/comparendo` | $0.30 |
-| `colombia_api_vehicle_complete_by_plate_simplified` | Colombia - Simplified Vehicle Records by Plate in RUNT | `GET` `v2/co/runt/vehicle-by-plate-simplified` | $0.30 |
+| `colombia_api_vehicle_complete_by_plate_simplified` | Colombia - Simplified Vehicle Records by Plate in the official vehicle registry | `GET` `v2/co/runt/vehicle-by-plate-simplified` | $0.30 |
 | `colombia_api_sisconmp` | Colombia - SISCONMP Training Records | `GET` `v2/co/sisconmp/trainings` | $0.30 |
-| `colombia_api_vehicle` | Colombia - SOAT and RTM Validation in RUNT | `GET` `v2/co/runt/vehiculo` | $0.30 |
+| `colombia_api_vehicle` | Colombia - SOAT and RTM Validation in the official vehicle registry | `GET` `v2/co/runt/vehiculo` | $0.30 |
 | `colombia_api_vehicle_tax` | Colombia - Taxes in Bogotá | `GET` `v2/co/bogota/vehicle/tax` | $0.30 |
+| `colombia_api_simit_agreements` | Colombia - the official traffic-fines registry - Agreements | `GET` `v2/co/simit/acuerdos` | $0.30 |
+| `colombia_api_simit_subpoenas` | Colombia - the official traffic-fines registry - Fines | `GET` `v2/co/simit/comparendos` | $0.30 |
+| `colombia_api_simit_complete` | Colombia - the official traffic-fines registry - General query by identification document | `GET` `v2/co/simit/consultar` | $0.30 |
+| `colombia_api_simit_plate` | Colombia - the official traffic-fines registry - General query by plate number | `GET` `v2/co/simit/consultar/placa` | $0.30 |
+| `colombia_api_simit_suspensions` | Colombia - the official traffic-fines registry - License suspensions | `GET` `v2/co/simit/suspensiones` | $0.30 |
+| `colombia_api_simit_resolutions` | Colombia - the official traffic-fines registry - Resolutions | `GET` `v2/co/simit/resoluciones` | $0.30 |
+| `colombia_api_simit_subpoenas_details` | Colombia - the official traffic-fines registry Subpoena Details | `GET` `v2/co/simit/comparendo` | $0.30 |
+| `colombia_api_driver_basic` | Colombia - the official vehicle registry - Driver's License (Basic) | `GET` `v3/co/runt/conductor` | $0.30 |
+| `colombia_api_driver` | Colombia - the official vehicle registry - Driver's License (Premium) | `GET` `v2/co/runt/conductor` | $0.60 |
 | `colombia_api_vehicle_accidentality_bogota` | Colombia - Vehicle Accidentality | `GET` `v2/co/bogota/vehicle/accidentality` | $0.30 |
 | `colombia_api_vehicle_fines_bogota` | Colombia - Vehicle Fines Check | `GET` `v2/co/bogota/vehicle/fines` | $0.30 |
 | `colombia_api_runt_owners` | Colombia - Vehicle Owners | `GET` `v2/co/runt/propietarios` | $6.00 |
@@ -535,7 +647,7 @@ Each row is one MCP tool when your account has access. Prices are per successful
 
 ## Worldwide {#world}
 
-**33** endpoints.
+**34** endpoints.
 
 ### AntiSpoofing
 
@@ -546,7 +658,7 @@ Each row is one MCP tool when your account has access. Prices are per successful
 | `face_recognition_persons_live` | Global - Create Face Person With Liveness | `POST` `v2/face-recognition/persons/search-live-face` | $0.43 |
 | `face_recognition_persons_delete` | Global - Delete Face Person | `DELETE` `v2/face-recognition/persons/@monitor.personId` | $0.00 |
 | `face_recognition_liveness` | Global - Liveness Detection | `POST` `v2/face-recognition/liveness` | $0.40 |
-| `face_recognition_liveness_score` | Global - Liveness Score (OpenCV) | `POST` `v2/face-recognition/liveness-score` | $0.40 |
+| `face_recognition_liveness_score` | Global - Liveness Score | `POST` `v2/face-recognition/liveness-score` | $0.40 |
 
 ### OCR
 
@@ -571,6 +683,7 @@ Each row is one MCP tool when your account has access. Prices are per successful
 
 | Tool | Description | Method & path | Price |
 | --- | --- | --- | --- |
+| `world_api_adverse_media` | Global - Adverse Media Screening | `GET` `v2/media/google-rss` | $0.30 |
 | `world_api_dea` | Global - DEA Background Check | `GET` `v2/dea` | $0.30 |
 | `world_api_europol` | Global - Europol Background Check | `GET` `v2/europol` | $0.30 |
 | `world_api_fbi` | Global - FBI Background Check | `GET` `v2/fbi` | $0.30 |
@@ -596,8 +709,8 @@ Each row is one MCP tool when your account has access. Prices are per successful
 
 | Tool | Description | Method & path | Price |
 | --- | --- | --- | --- |
-| `zelf_proofs` | Global - Encrypt HumanID | `POST` `v2/zelf-proof/encrypt` | $0.84 |
-| `zelf_proof_liveness_active_user` | Zelf Proof with Liveness (Active user) | `GET` `v2/zelf-proof/encrypt-with-liveness-active-user` | $0.40 |
+| `zelf_proofs` | Global - Encrypt HumanID | `POST` `v2/human-id/encrypt` | $0.84 |
+| `zelf_proof_liveness_active_user` | Global - Encrypt HumanID with Liveness | `POST` `v2/human-id/encrypt` | $0.40 |
 
 ### look ups
 
@@ -623,4 +736,5 @@ Each row is one MCP tool when your account has access. Prices are per successful
 
 | Tool | Description | Method & path | Price |
 | --- | --- | --- | --- |
-| `document_liveness` | Document Liveness Detection | `POST` `document-liveness` | $0.24 |
+| `document_liveness` | Document Liveness Detection | `POST` `v2/document-liveness` | $0.24 |
+

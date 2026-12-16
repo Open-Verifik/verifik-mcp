@@ -1,0 +1,7 @@
+{
+	"mcpServers": {
+		"verifik": {
+			"serverUrl": "https://mcp.verifik.co/mcp"
+		}
+	}
+}

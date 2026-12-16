@@ -204,7 +204,7 @@ describe("Reports B2C tools and MCP App UI", { concurrency: false }, () => {
 		const client = await connectClient(server);
 
 		const listRes = await client.listResources();
-		assert.equal(listRes.resources.length, 1);
+		assert.ok(listRes.resources.length >= 1);
 		assert.equal(listRes.resources[0].uri, REPORTS_UI_RESOURCE_URI);
 		assert.equal(listRes.resources[0].mimeType, REPORTS_UI_MIME_TYPE);
 		assert.equal(listRes.resources[0]._meta?.ui?.prefersBorder, false);

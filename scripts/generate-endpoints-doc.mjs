@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 /**
- * Generate docs/endpoints.md from data/catalog-snapshot.json.
- * Run: node scripts/generate-endpoints-doc.mjs
+ * Generate docs/endpoints.md from data/catalog-snapshot.json plus built-in
+ * curated, platform domain, and Reports B2C toolsets.
+ *
+ * Run:
+ *   node scripts/generate-endpoints-doc.mjs
+ *   node scripts/generate-endpoints-doc.mjs --check
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -15,6 +19,16 @@ const require = createRequire(import.meta.url);
 
 const { normalizeToolName } = require("../lib/tool-naming");
 const { buildToolRegistry, hasUnsupportedDependencies } = require("../lib/tool-schema");
+const { resolveFeatureRequest } = require("../lib/proxy");
+const { scrubConfidentialText } = require("../lib/confidentiality");
+const { META_TOOL_DEFINITIONS } = require("../lib/meta-tools");
+const { WORKBENCH_TOOL_DEFINITIONS } = require("../lib/workbench-app");
+const { CURATED_TOOL_DEFINITIONS } = require("../lib/curated-tools");
+const { SMARTENROLL_TOOL_DEFINITIONS } = require("../lib/smartenroll-tools");
+const { SMARTSCAN_TOOL_DEFINITIONS } = require("../lib/smartscan-tools");
+const { WEBHOOK_TOOL_DEFINITIONS } = require("../lib/webhook-tools");
+const { FLEET_PLANS_TOOL_DEFINITIONS } = require("../lib/fleet-plans-tools");
+const { REPORTS_TOOL_DEFINITIONS, REPORTS_APP_TOOL_DEFINITIONS } = require("../lib/reports-tools");
 
 const snapshot = JSON.parse(readFileSync(join(root, "data/catalog-snapshot.json"), "utf8"));
 
@@ -36,9 +50,31 @@ const formatPrice = (price) => {
 };
 
 const formatMethodPath = (feature) => {
-	const method = String(feature.method || "GET").toUpperCase();
-	const path = String(feature.url || "").replace(/^\/+/, "");
-	return `\`${method}\` \`${path}\``;
+	const resolved = resolveFeatureRequest(feature);
+	const method = String(resolved.method || feature.method || "GET").toUpperCase();
+	const rawPath = String(resolved.url || feature.url || "").replace(/^\/+/, "");
+	return `\`${method}\` \`${rawPath}\``;
+};
+
+const cleanCell = (text) => scrubConfidentialText(String(text || "")).replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
+
+const renderBuiltinTable = (heading, definitions) => {
+	const section = [
+		`### ${heading} (${definitions.length})`,
+		"",
+		"| Tool | Access | Description |",
+		"| --- | --- | --- |",
+	];
+	for (const tool of definitions) {
+		const access = tool.annotations?.readOnlyHint
+			? "Read-only"
+			: tool.annotations?.destructiveHint
+				? "Destructive (`confirm: true`)"
+				: "Write";
+		section.push(`| \`${tool.name}\` | ${access} | ${cleanCell(tool.description || tool.title || tool.name)} |`);
+	}
+	section.push("");
+	return section;
 };
 
 const byCountry = new Map();
@@ -54,17 +90,43 @@ const sortedCountries = [...byCountry.keys()].sort((a, b) => {
 	return a.localeCompare(b);
 });
 
+const builtinCount =
+	META_TOOL_DEFINITIONS.length +
+	WORKBENCH_TOOL_DEFINITIONS.length +
+	CURATED_TOOL_DEFINITIONS.length +
+	SMARTENROLL_TOOL_DEFINITIONS.length +
+	SMARTSCAN_TOOL_DEFINITIONS.length +
+	WEBHOOK_TOOL_DEFINITIONS.length +
+	FLEET_PLANS_TOOL_DEFINITIONS.length +
+	REPORTS_TOOL_DEFINITIONS.length +
+	REPORTS_APP_TOOL_DEFINITIONS.length;
+
 const lines = [
-	"# Verifik MCP endpoint catalog",
+	"# Verifik MCP tool & endpoint catalog",
 	"",
-	`Generated from \`data/catalog-snapshot.json\` (${features.length} non-legacy endpoints).`,
+	`Generated from built-in toolsets (${builtinCount} tools) and \`data/catalog-snapshot.json\` (${features.length} non-legacy AppFeature endpoints).`,
 	"Regenerate with:",
 	"",
 	"```bash",
 	"node scripts/generate-endpoints-doc.mjs",
 	"```",
 	"",
-	"Each row is one MCP tool when your account has access. Prices are per successful API call (USD credits).",
+	"Prices in the AppFeature catalog tables are per successful API call (USD credits). All descriptions are scrubbed to refer generically to official sources.",
+	"",
+	"## Built-in Platform & Curated Toolsets {#built-in-toolsets}",
+	"",
+	...renderBuiltinTable("Server Meta Tools", META_TOOL_DEFINITIONS),
+	...renderBuiltinTable("Curated Verification & Workbench Tools", [
+		...WORKBENCH_TOOL_DEFINITIONS,
+		...CURATED_TOOL_DEFINITIONS,
+	]),
+	...renderBuiltinTable("SmartEnroll & HumanID Tools", SMARTENROLL_TOOL_DEFINITIONS),
+	...renderBuiltinTable("SmartScan & Document Liveness Tools", SMARTSCAN_TOOL_DEFINITIONS),
+	...renderBuiltinTable("Core Webhooks & Delivery Logs Tools", WEBHOOK_TOOL_DEFINITIONS),
+	...renderBuiltinTable("Unified Subscription Plans & SmartFleet Tools", FLEET_PLANS_TOOL_DEFINITIONS),
+	...renderBuiltinTable("Vehicle Reports B2C Tools (Model-Facing)", REPORTS_TOOL_DEFINITIONS),
+	...renderBuiltinTable("Vehicle Reports B2C Tools (App-Only UI Helpers)", REPORTS_APP_TOOL_DEFINITIONS),
+	"## AppFeature Verification Catalog {#catalog}",
 	"",
 ];
 
@@ -101,7 +163,7 @@ for (const country of sortedCountries) {
 			const toolName = registry.featureCodeToToolName.get(feature.code) || normalizeToolName(feature.code);
 			const supported = !hasUnsupportedDependencies(feature);
 			const toolCell = supported ? `\`${toolName}\`` : `~~${toolName}~~ *(binary upload — not exposed via MCP)*`;
-			const description = String(feature.name || feature.code).replace(/\|/g, "\\|");
+			const description = cleanCell(feature.name || feature.code);
 			lines.push(`| ${toolCell} | ${description} | ${formatMethodPath(feature)} | ${formatPrice(feature.price)} |`);
 		}
 
@@ -110,5 +172,19 @@ for (const country of sortedCountries) {
 }
 
 const outputPath = join(root, "docs/endpoints.md");
-writeFileSync(outputPath, lines.join("\n"));
-console.log(`Wrote ${outputPath} (${features.length} endpoints across ${sortedCountries.length} countries)`);
+const rendered = `${lines.join("\n")}\n`;
+
+if (process.argv.includes("--check")) {
+	const existing = readFileSync(outputPath, "utf8");
+	if (existing !== rendered) {
+		console.error("docs/endpoints.md is out of date. Run: node scripts/generate-endpoints-doc.mjs");
+		process.exit(1);
+	}
+	console.log(`OK: ${outputPath} is up to date (${builtinCount} built-in tools + ${features.length} catalog endpoints)`);
+	process.exit(0);
+}
+
+writeFileSync(outputPath, rendered);
+console.log(
+	`Wrote ${outputPath} (${builtinCount} built-in tools + ${features.length} catalog endpoints across ${sortedCountries.length} countries)`
+);

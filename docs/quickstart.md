@@ -1,6 +1,6 @@
 # Integrate Verifik in 5 minutes
 
-This is the local path. Claude Code, Cursor, and VS Code can instead use `https://mcp.verifik.co/mcp` with `Authorization: Bearer <token>`. See [hosted.md](hosted.md) and the pages in [clients/](clients/).
+This is the quickstart guide. Claude Code, Cursor, VS Code, Antigravity, ChatGPT, and Claude can connect directly to `https://mcp.verifik.co/mcp` via **OAuth 2.1 browser sign-in** or `Authorization: Bearer <token>`. See [hosted.md](hosted.md) and the pages in [clients/](clients/).
 
 ## 1. Create a token (about 1 minute)
 
@@ -32,9 +32,11 @@ npx -y @verifik/mcp
 
 In the assistant:
 
-1. `verifik_list_catalog` with `country` `Colombia` and `baseCategory` `identity` (free).
-2. `verifik_get_feature` with `code` `colombia_api_identity_lookup` (free). Read the credit cost from the result.
-3. Call `colombia_api_identity_lookup` with `documentType` `CC` and the document number.
+1. `verifik_account_status` to check mode (`sandbox` vs `live`), credits, and active unified subscription plan (free).
+2. `verifik_list_services` or `verifik_list_catalog` with `country: "CO"` and `baseCategory: "identity"` (free).
+3. `verifik_get_feature` with `code: "colombia_api_identity_lookup"` (free) to inspect schema and credit cost.
+4. Call `verifik_verify_citizen` (or `colombia_api_identity_lookup`) with `documentType: "CC"` and the document number.
+5. Manage SmartEnroll projects/flows (`verifik_list_projects`, `verifik_update_project_flow`), SmartScan & Document Liveness (`verifik_document_liveness`, `verifik_list_document_scans`), and Core Webhooks (`verifik_list_webhooks`, `verifik_test_webhook`) directly from MCP.
 
 Per-client config: [clients/](clients/).
 

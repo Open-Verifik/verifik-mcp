@@ -2,19 +2,19 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "co.verifik/mcp",
   "title": "Verifik",
-  "description": "Latin American identity, vehicle, business, and background checks.",
+  "description": "Identity, business, vehicle, Document Liveness, SmartEnroll, and webhook verification.",
   "websiteUrl": "https://verifik.co",
   "repository": {
     "url": "https://github.com/Open-Verifik/verifik-mcp",
     "source": "github"
   },
-  "version": "0.1.5",
+  "version": "0.2.0",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@verifik/mcp",
-      "version": "0.1.5",
+      "version": "0.2.0",
       "transport": {
         "type": "stdio"
       },

@@ -459,7 +459,11 @@ describe("streamable HTTP server", { concurrency: false }, () => {
 		assert.match(html, /x-verifik-read-only/);
 		assert.match(html, /claude mcp add --transport http verifik https:\/\/mcp\.verifik\.co\/mcp/);
 		assert.match(html, /codex mcp add verifik --url https:\/\/mcp\.verifik\.co\/mcp --bearer-token-env-var VERIFIK_API_TOKEN/);
-		assert.equal(/toolsets=|oauth|99\.9|SOC\s*2|<3s/i.test(html), false);
+		assert.equal(/toolsets=|99\.9|SOC\s*2|<3s/i.test(html), false);
+		assert.match(html, /OAuth 2\.1/);
+		assert.match(html, /x-verifik-country/);
+		assert.match(html, /verifik_list_projects/);
+		assert.match(html, /verifik_list_webhooks/);
 
 		const cursorHref = (html.match(/href="(cursor:\/\/[^"]+)"/) || [])[1].replace(/&amp;/g, "&");
 		const cursorConfig = JSON.parse(
