@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as esbuild from "esbuild";
+import { dropUnusedZodLocalesPlugin } from "./esbuild-zod-locales.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -23,6 +24,7 @@ async function build() {
 		target: ["es2020"],
 		minify: true,
 		legalComments: "none",
+		plugins: [dropUnusedZodLocalesPlugin],
 	});
 
 	if (!jsResult.outputFiles || jsResult.outputFiles.length === 0) {
