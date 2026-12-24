@@ -28,6 +28,7 @@ const { SMARTENROLL_TOOL_DEFINITIONS } = require("../lib/smartenroll-tools");
 const { SMARTSCAN_TOOL_DEFINITIONS } = require("../lib/smartscan-tools");
 const { WEBHOOK_TOOL_DEFINITIONS } = require("../lib/webhook-tools");
 const { FLEET_PLANS_TOOL_DEFINITIONS } = require("../lib/fleet-plans-tools");
+const { SMARTSIGN_TOOL_DEFINITIONS } = require("../lib/smartsign-tools");
 const { REPORTS_TOOL_DEFINITIONS, REPORTS_APP_TOOL_DEFINITIONS } = require("../lib/reports-tools");
 
 const snapshot = JSON.parse(readFileSync(join(root, "data/catalog-snapshot.json"), "utf8"));
@@ -98,6 +99,7 @@ const builtinCount =
 	SMARTSCAN_TOOL_DEFINITIONS.length +
 	WEBHOOK_TOOL_DEFINITIONS.length +
 	FLEET_PLANS_TOOL_DEFINITIONS.length +
+	SMARTSIGN_TOOL_DEFINITIONS.length +
 	REPORTS_TOOL_DEFINITIONS.length +
 	REPORTS_APP_TOOL_DEFINITIONS.length;
 
@@ -124,6 +126,7 @@ const lines = [
 	...renderBuiltinTable("SmartScan & Document Liveness Tools", SMARTSCAN_TOOL_DEFINITIONS),
 	...renderBuiltinTable("Core Webhooks & Delivery Logs Tools", WEBHOOK_TOOL_DEFINITIONS),
 	...renderBuiltinTable("Unified Subscription Plans & SmartFleet Tools", FLEET_PLANS_TOOL_DEFINITIONS),
+	...renderBuiltinTable("HumanAuthn Sign Tools", SMARTSIGN_TOOL_DEFINITIONS),
 	...renderBuiltinTable("Vehicle Reports B2C Tools (Model-Facing)", REPORTS_TOOL_DEFINITIONS),
 	...renderBuiltinTable("Vehicle Reports B2C Tools (App-Only UI Helpers)", REPORTS_APP_TOOL_DEFINITIONS),
 	"## AppFeature Verification Catalog {#catalog}",

@@ -241,8 +241,8 @@ describe("platform domain MCP toolsets (SmartEnroll, SmartScan, Webhooks, Fleet/
 		const apiCallsBeforeIntrospection = calls.length;
 		const listedTypes = parseTool(await client.callTool({ name: "verifik_list_webhook_event_types", arguments: {} }));
 		assert.equal(listedTypes.ok, true);
-		assert.equal(listedTypes.count, 84);
-		assert.equal(listedTypes.totalCatalogEvents, 84);
+		assert.equal(listedTypes.count, 90);
+		assert.equal(listedTypes.totalCatalogEvents, 90);
 		const described = parseTool(
 			await client.callTool({
 				name: "verifik_describe_webhook_event",
@@ -329,8 +329,8 @@ describe("platform domain MCP toolsets (SmartEnroll, SmartScan, Webhooks, Fleet/
 		// 1. All catalog events
 		const all = parseTool(await client.callTool({ name: "verifik_list_webhook_event_types", arguments: {} }));
 		assert.equal(all.ok, true);
-		assert.equal(all.count, 84);
-		assert.equal(all.totalCatalogEvents, 84);
+		assert.equal(all.count, 90);
+		assert.equal(all.totalCatalogEvents, 90);
 
 		// 2. Filter by pipeline
 		const coreOnly = parseTool(
@@ -342,7 +342,7 @@ describe("platform domain MCP toolsets (SmartEnroll, SmartScan, Webhooks, Fleet/
 		const reportsB2cOnly = parseTool(
 			await client.callTool({ name: "verifik_list_webhook_event_types", arguments: { pipeline: "reports_b2c_v3" } })
 		);
-		assert.equal(coreOnly.count + smartAccessOnly.count + reportsB2cOnly.count, 84);
+		assert.equal(coreOnly.count + smartAccessOnly.count + reportsB2cOnly.count, 90);
 		assert.ok(coreOnly.events.every((event) => event.pipeline === "core_v2"));
 		assert.ok(smartAccessOnly.events.every((event) => event.pipeline === "smart_access_v3"));
 		assert.ok(reportsB2cOnly.events.every((event) => event.pipeline === "reports_b2c_v3"));
@@ -359,18 +359,24 @@ describe("platform domain MCP toolsets (SmartEnroll, SmartScan, Webhooks, Fleet/
 		assert.ok(matchedDomains.has("smart_enroll_phone"));
 		assert.ok(matchedDomains.has("smart_enroll_documents"));
 
-		// Exact domain filter
+		// Exact domain filter (smart_fleet and smart_sign)
 		const fleet = parseTool(
 			await client.callTool({ name: "verifik_list_webhook_event_types", arguments: { domain: "smart_fleet" } })
 		);
 		assert.equal(fleet.count, 10);
 		assert.ok(fleet.events.every((event) => event.domain === "smart_fleet"));
 
+		const smartSign = parseTool(
+			await client.callTool({ name: "verifik_list_webhook_event_types", arguments: { domain: "smart_sign" } })
+		);
+		assert.equal(smartSign.count, 6);
+		assert.ok(smartSign.events.every((event) => event.domain === "smart_sign"));
+
 		// 4. terminalOnly filter
 		const terminal = parseTool(
 			await client.callTool({ name: "verifik_list_webhook_event_types", arguments: { terminalOnly: true } })
 		);
-		assert.ok(terminal.count > 0 && terminal.count < 84);
+		assert.ok(terminal.count > 0 && terminal.count < 90);
 		assert.ok(terminal.events.every((event) => event.isTerminal === true));
 
 		// 5. Search filter (matches fields[].path as well as event metadata)

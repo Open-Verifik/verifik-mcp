@@ -20,6 +20,7 @@ const { SMARTENROLL_TOOL_DEFINITIONS } = require("../lib/smartenroll-tools");
 const { SMARTSCAN_TOOL_DEFINITIONS } = require("../lib/smartscan-tools");
 const { WEBHOOK_TOOL_DEFINITIONS } = require("../lib/webhook-tools");
 const { FLEET_PLANS_TOOL_DEFINITIONS } = require("../lib/fleet-plans-tools");
+const { SMARTSIGN_TOOL_DEFINITIONS } = require("../lib/smartsign-tools");
 
 const ENV_KEYS = [
 	"VERIFIK_API_TOKEN",
@@ -185,6 +186,7 @@ describe("startup and catalog fallback", { concurrency: false }, () => {
 			...SMARTSCAN_TOOL_DEFINITIONS.map((tool) => tool.name),
 			...WEBHOOK_TOOL_DEFINITIONS.map((tool) => tool.name),
 			...FLEET_PLANS_TOOL_DEFINITIONS.map((tool) => tool.name),
+			...SMARTSIGN_TOOL_DEFINITIONS.map((tool) => tool.name),
 			...REPORTS_TOOL_DEFINITIONS.map((tool) => tool.name),
 			...REPORTS_APP_TOOL_DEFINITIONS.map((tool) => tool.name),
 		].sort();

@@ -153,6 +153,15 @@
         "en": "SmartAccess Auth",
         "es": "Autenticación SmartAccess"
       }
+    },
+    "smart_sign": {
+      "id": "smart_sign",
+      "pipeline": "core_v2",
+      "sidebarGroup": "smart_sign",
+      "label": {
+        "en": "HumanAuthn Sign Envelopes",
+        "es": "Sobres HumanAuthn Sign"
+      }
     }
   },
   "sidebarGroups": [
@@ -203,6 +212,13 @@
       "label": {
         "en": "SmartAccess Auth",
         "es": "SmartAccess Auth"
+      }
+    },
+    {
+      "id": "smart_sign",
+      "label": {
+        "en": "HumanAuthn Sign",
+        "es": "HumanAuthn Sign"
       }
     }
   ],
@@ -14323,6 +14339,882 @@
         ]
       },
       "testSampleType": "auth.webhook.test"
+    },
+    {
+      "id": "smart-sign-envelope-sent",
+      "slugEn": "smart-sign-envelope-sent",
+      "slugEs": "smart-sign-envelope-sent",
+      "suffix": "envelope.sent",
+      "fullType": "smart_sign.envelope.sent",
+      "flowPrefixed": false,
+      "pipeline": "core_v2",
+      "domain": "smart_sign",
+      "stepOrder": "1",
+      "severity": "info",
+      "isTerminal": false,
+      "triggersRetentionPurge": false,
+      "subscriptionPatterns": [
+        "smart_sign.envelope.sent",
+        "smart_sign.*",
+        "*"
+      ],
+      "title": {
+        "en": "Envelope Sent",
+        "es": "Sobre Enviado"
+      },
+      "summary": {
+        "en": "Fired when a HumanAuthn Sign draft envelope passes pre-flight balance/plan checks and signing invitations are dispatched.",
+        "es": "Se dispara cuando un sobre borrador de HumanAuthn Sign supera las validaciones previas y se envían las invitaciones de firma."
+      },
+      "whyAndWhen": {
+        "en": [
+          "Triggered by `POST /v3/smart-sign/envelopes/:id/send` or bulk-send dispatch.",
+          "Marks the envelope `status: \"sent\"` and starts expiration/reminder timers."
+        ],
+        "es": [
+          "Se dispara desde `POST /v3/smart-sign/envelopes/:id/send` o envío masivo.",
+          "Marca el sobre como `status: \"sent\"` e inicia temporizadores de vencimiento y recordatorios."
+        ]
+      },
+      "howDelivered": {
+        "method": "POST",
+        "envelope": "{ type, object }",
+        "signing": {
+          "en": "HMAC-SHA256 via X-Verifik-Signature: t=<unix>,v1=<hex> over `<timestamp>.<rawBody>` (dual v1 emitted during 24h secret rotation; legacy webhooks unsigned until rotated).",
+          "es": "HMAC-SHA256 mediante X-Verifik-Signature: t=<unix>,v1=<hex> sobre `<timestamp>.<rawBody>` (doble v1 durante la rotación de 24h; webhooks heredados sin firma hasta rotar)."
+        },
+        "idempotencyHeader": "X-Verifik-Event-Id",
+        "retryPolicy": {
+          "en": "Up to 6 retries: 1m → 5m → 15m → 1h → 4h → 12h (±10% jitter; honors Retry-After on 429/503; stops permanently on HTTP 410 Gone).",
+          "es": "Hasta 6 reintentos: 1m → 5m → 15m → 1h → 4h → 12h (±10% jitter; respeta Retry-After en 429/503; se detiene permanentemente ante HTTP 410 Gone)."
+        },
+        "timeoutDefaultMs": 10000,
+        "redactedFields": [
+          "signingToken",
+          "accessCode",
+          "faceBase64"
+        ]
+      },
+      "lifecycle": {
+        "preceding": [],
+        "next": [
+          "smart-sign-envelope-viewed",
+          "smart-sign-envelope-voided"
+        ]
+      },
+      "sampleHeaders": {
+        "Content-Type": "application/json",
+        "User-Agent": "Verifik-Webhooks/2.0",
+        "X-Verifik-Event": "smart_sign.envelope.sent",
+        "X-Verifik-Event-Id": "evt_6b21d698eccfdc6b1f54s101",
+        "X-Verifik-Timestamp": "1797445800",
+        "X-Verifik-Attempt": "1",
+        "X-Verifik-Signature": "t=1797445800,v1=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      },
+      "samplePayload": {
+        "type": "smart_sign.envelope.sent",
+        "object": {
+          "envelopeId": "6b21d698eccfdc6b1f54cb01",
+          "title": "Master Services Agreement",
+          "status": "sent",
+          "isSandbox": false
+        }
+      },
+      "fields": [
+        {
+          "path": "type",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Exact event type string (`smart_sign.envelope.sent`).",
+            "es": "Tipo exacto del evento (`smart_sign.envelope.sent`)."
+          }
+        },
+        {
+          "path": "object.envelopeId",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "HumanAuthn Sign envelope ID.",
+            "es": "ID del sobre HumanAuthn Sign."
+          }
+        },
+        {
+          "path": "object.title",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Envelope display title.",
+            "es": "Título del sobre."
+          }
+        },
+        {
+          "path": "object.status",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Envelope status (`sent`).",
+            "es": "Estado del sobre (`sent`)."
+          }
+        },
+        {
+          "path": "object.isSandbox",
+          "type": "boolean",
+          "required": true,
+          "description": {
+            "en": "True when generated in $0 Sandbox mode.",
+            "es": "True cuando se generó en modo Sandbox gratuito."
+          }
+        }
+      ],
+      "recommendedActions": {
+        "en": [
+          "Persist the envelope ID and sent timestamp, and update workflow status to awaiting signatures."
+        ],
+        "es": [
+          "Guarda el ID del sobre y fecha de envío, y actualiza el estado a esperando firmas."
+        ]
+      },
+      "edgeCases": {
+        "en": [
+          "Sandbox envelopes also emit this event with `isSandbox: true`."
+        ],
+        "es": [
+          "Los sobres de Sandbox también emiten este evento con `isSandbox: true`."
+        ]
+      },
+      "testSampleType": "smart_sign.envelope.sent"
+    },
+    {
+      "id": "smart-sign-envelope-viewed",
+      "slugEn": "smart-sign-envelope-viewed",
+      "slugEs": "smart-sign-envelope-viewed",
+      "suffix": "envelope.viewed",
+      "fullType": "smart_sign.envelope.viewed",
+      "flowPrefixed": false,
+      "pipeline": "core_v2",
+      "domain": "smart_sign",
+      "stepOrder": "2",
+      "severity": "info",
+      "isTerminal": false,
+      "triggersRetentionPurge": false,
+      "subscriptionPatterns": [
+        "smart_sign.envelope.viewed",
+        "smart_sign.*",
+        "*"
+      ],
+      "title": {
+        "en": "Envelope Viewed by Signer",
+        "es": "Sobre Visto por el Firmante"
+      },
+      "summary": {
+        "en": "Fired when a signer opens their signing link and views the envelope document for the first time.",
+        "es": "Se dispara cuando un firmante abre su enlace de firma y visualiza el documento por primera vez."
+      },
+      "whyAndWhen": {
+        "en": [
+          "Triggered when a signer accesses the hosted or embedded signing session."
+        ],
+        "es": [
+          "Se dispara cuando un firmante accede a la sesión de firma alojada o embebida."
+        ]
+      },
+      "howDelivered": {
+        "method": "POST",
+        "envelope": "{ type, object }",
+        "signing": {
+          "en": "HMAC-SHA256 via X-Verifik-Signature: t=<unix>,v1=<hex> over `<timestamp>.<rawBody>` (dual v1 emitted during 24h secret rotation; legacy webhooks unsigned until rotated).",
+          "es": "HMAC-SHA256 mediante X-Verifik-Signature: t=<unix>,v1=<hex> sobre `<timestamp>.<rawBody>` (doble v1 durante la rotación de 24h; webhooks heredados sin firma hasta rotar)."
+        },
+        "idempotencyHeader": "X-Verifik-Event-Id",
+        "retryPolicy": {
+          "en": "Up to 6 retries: 1m → 5m → 15m → 1h → 4h → 12h (±10% jitter; honors Retry-After on 429/503; stops permanently on HTTP 410 Gone).",
+          "es": "Hasta 6 reintentos: 1m → 5m → 15m → 1h → 4h → 12h (±10% jitter; respeta Retry-After en 429/503; se detiene permanentemente ante HTTP 410 Gone)."
+        },
+        "timeoutDefaultMs": 10000,
+        "redactedFields": [
+          "signingToken",
+          "accessCode",
+          "faceBase64"
+        ]
+      },
+      "lifecycle": {
+        "preceding": [
+          "smart-sign-envelope-sent"
+        ],
+        "next": [
+          "smart-sign-envelope-signed",
+          "smart-sign-envelope-declined"
+        ]
+      },
+      "sampleHeaders": {
+        "Content-Type": "application/json",
+        "User-Agent": "Verifik-Webhooks/2.0",
+        "X-Verifik-Event": "smart_sign.envelope.viewed",
+        "X-Verifik-Event-Id": "evt_6b21d698eccfdc6b1f54s102",
+        "X-Verifik-Timestamp": "1797445800",
+        "X-Verifik-Attempt": "1",
+        "X-Verifik-Signature": "t=1797445800,v1=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      },
+      "samplePayload": {
+        "type": "smart_sign.envelope.viewed",
+        "object": {
+          "envelopeId": "6b21d698eccfdc6b1f54cb01",
+          "signerId": "6b21d698eccfdc6b1f54sg01",
+          "signerEmail": "signer@example.com",
+          "isSandbox": false
+        }
+      },
+      "fields": [
+        {
+          "path": "type",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Exact event type string (`smart_sign.envelope.viewed`).",
+            "es": "Tipo exacto del evento (`smart_sign.envelope.viewed`)."
+          }
+        },
+        {
+          "path": "object.envelopeId",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "HumanAuthn Sign envelope ID.",
+            "es": "ID del sobre HumanAuthn Sign."
+          }
+        },
+        {
+          "path": "object.signerId",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Signer ID who opened the envelope.",
+            "es": "ID del firmante que abrió el sobre."
+          }
+        },
+        {
+          "path": "object.signerEmail",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Signer email address.",
+            "es": "Correo del firmante."
+          }
+        },
+        {
+          "path": "object.isSandbox",
+          "type": "boolean",
+          "required": true,
+          "description": {
+            "en": "True for Sandbox envelopes.",
+            "es": "True para sobres Sandbox."
+          }
+        }
+      ],
+      "recommendedActions": {
+        "en": [
+          "Log signer engagement in your CRM or contract tracker without treating it as signature completion."
+        ],
+        "es": [
+          "Registra la apertura en tu CRM o seguimiento contractual sin marcar el documento como firmado."
+        ]
+      },
+      "edgeCases": {
+        "en": [
+          "May arrive out of order relative to `smart_sign.envelope.sent` under retries; deduplicate by `X-Verifik-Event-Id`."
+        ],
+        "es": [
+          "Puede llegar fuera de orden respecto a `smart_sign.envelope.sent` en reintentos; deduplica usando `X-Verifik-Event-Id`."
+        ]
+      },
+      "testSampleType": "smart_sign.envelope.viewed"
+    },
+    {
+      "id": "smart-sign-envelope-signed",
+      "slugEn": "smart-sign-envelope-signed",
+      "slugEs": "smart-sign-envelope-signed",
+      "suffix": "envelope.signed",
+      "fullType": "smart_sign.envelope.signed",
+      "flowPrefixed": false,
+      "pipeline": "core_v2",
+      "domain": "smart_sign",
+      "stepOrder": "3",
+      "severity": "success",
+      "isTerminal": false,
+      "triggersRetentionPurge": false,
+      "subscriptionPatterns": [
+        "smart_sign.envelope.signed",
+        "smart_sign.*",
+        "*"
+      ],
+      "title": {
+        "en": "Signer Completed or Approved",
+        "es": "Firmante Completó o Aprobó"
+      },
+      "summary": {
+        "en": "Fired each time an individual signer completes signing (or an approver approves) an envelope.",
+        "es": "Se dispara cada vez que un firmante completa su firma (o un aprobador aprueba) un sobre."
+      },
+      "whyAndWhen": {
+        "en": [
+          "Emitted after signature submission and any required HumanID, registry, or ID Photo KYC checks pass.",
+          "For multi-signer envelopes, fires once per signer before `smart_sign.envelope.completed`."
+        ],
+        "es": [
+          "Se emite tras enviar la firma y superar las validaciones requeridas de HumanID, registro o ID Photo KYC.",
+          "En sobres multifirma, se emite una vez por firmante antes de `smart_sign.envelope.completed`."
+        ]
+      },
+      "howDelivered": {
+        "method": "POST",
+        "envelope": "{ type, object }",
+        "signing": {
+          "en": "HMAC-SHA256 via X-Verifik-Signature: t=<unix>,v1=<hex> over `<timestamp>.<rawBody>` (dual v1 emitted during 24h secret rotation; legacy webhooks unsigned until rotated).",
+          "es": "HMAC-SHA256 mediante X-Verifik-Signature: t=<unix>,v1=<hex> sobre `<timestamp>.<rawBody>` (doble v1 durante la rotación de 24h; webhooks heredados sin firma hasta rotar)."
+        },
+        "idempotencyHeader": "X-Verifik-Event-Id",
+        "retryPolicy": {
+          "en": "Up to 6 retries: 1m → 5m → 15m → 1h → 4h → 12h (±10% jitter; honors Retry-After on 429/503; stops permanently on HTTP 410 Gone).",
+          "es": "Hasta 6 reintentos: 1m → 5m → 15m → 1h → 4h → 12h (±10% jitter; respeta Retry-After en 429/503; se detiene permanentemente ante HTTP 410 Gone)."
+        },
+        "timeoutDefaultMs": 10000,
+        "redactedFields": [
+          "signingToken",
+          "accessCode",
+          "faceBase64"
+        ]
+      },
+      "lifecycle": {
+        "preceding": [
+          "smart-sign-envelope-viewed"
+        ],
+        "next": [
+          "smart-sign-envelope-completed",
+          "smart-sign-envelope-voided"
+        ]
+      },
+      "sampleHeaders": {
+        "Content-Type": "application/json",
+        "User-Agent": "Verifik-Webhooks/2.0",
+        "X-Verifik-Event": "smart_sign.envelope.signed",
+        "X-Verifik-Event-Id": "evt_6b21d698eccfdc6b1f54s103",
+        "X-Verifik-Timestamp": "1797445800",
+        "X-Verifik-Attempt": "1",
+        "X-Verifik-Signature": "t=1797445800,v1=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      },
+      "samplePayload": {
+        "type": "smart_sign.envelope.signed",
+        "object": {
+          "envelopeId": "6b21d698eccfdc6b1f54cb01",
+          "signerId": "6b21d698eccfdc6b1f54sg01",
+          "signerEmail": "signer@example.com",
+          "approved": true,
+          "isSandbox": false
+        }
+      },
+      "fields": [
+        {
+          "path": "type",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Exact event type string (`smart_sign.envelope.signed`).",
+            "es": "Tipo exacto del evento (`smart_sign.envelope.signed`)."
+          }
+        },
+        {
+          "path": "object.envelopeId",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "HumanAuthn Sign envelope ID.",
+            "es": "ID del sobre HumanAuthn Sign."
+          }
+        },
+        {
+          "path": "object.signerId",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Signer or approver ID.",
+            "es": "ID del firmante o aprobador."
+          }
+        },
+        {
+          "path": "object.signerEmail",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Signer email address.",
+            "es": "Correo del firmante."
+          }
+        },
+        {
+          "path": "object.approved",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "en": "Present and true for approver-role completions.",
+            "es": "Presente y true cuando completa un aprobador."
+          }
+        },
+        {
+          "path": "object.isSandbox",
+          "type": "boolean",
+          "required": false,
+          "description": {
+            "en": "True for Sandbox envelopes.",
+            "es": "True para sobres Sandbox."
+          }
+        }
+      ],
+      "recommendedActions": {
+        "en": [
+          "Update the specific signer row status and wait for `smart_sign.envelope.completed` before downloading the final sealed PDF."
+        ],
+        "es": [
+          "Actualiza el estado del firmante y espera `smart_sign.envelope.completed` antes de descargar el PDF final sellado."
+        ]
+      },
+      "edgeCases": {
+        "en": [
+          "Wait for `smart_sign.envelope.completed` to obtain the sealed PDF and evidence packet."
+        ],
+        "es": [
+          "Espera `smart_sign.envelope.completed` para obtener el PDF sellado y el paquete de evidencia."
+        ]
+      },
+      "testSampleType": "smart_sign.envelope.signed"
+    },
+    {
+      "id": "smart-sign-envelope-declined",
+      "slugEn": "smart-sign-envelope-declined",
+      "slugEs": "smart-sign-envelope-declined",
+      "suffix": "envelope.declined",
+      "fullType": "smart_sign.envelope.declined",
+      "flowPrefixed": false,
+      "pipeline": "core_v2",
+      "domain": "smart_sign",
+      "stepOrder": "4",
+      "severity": "warning",
+      "isTerminal": true,
+      "triggersRetentionPurge": false,
+      "subscriptionPatterns": [
+        "smart_sign.envelope.declined",
+        "smart_sign.*",
+        "*"
+      ],
+      "title": {
+        "en": "Envelope Declined",
+        "es": "Sobre Rechazado"
+      },
+      "summary": {
+        "en": "Terminal event fired when a signer explicitly declines to sign an envelope, halting remaining signing steps.",
+        "es": "Evento terminal que se dispara cuando un firmante rechaza explícitamente firmar un sobre, deteniendo los pasos restantes."
+      },
+      "whyAndWhen": {
+        "en": [
+          "Triggered when a signer clicks Decline and optionally submits a reason."
+        ],
+        "es": [
+          "Se dispara cuando un firmante hace clic en Rechazar y opcionalmente indica un motivo."
+        ]
+      },
+      "howDelivered": {
+        "method": "POST",
+        "envelope": "{ type, object }",
+        "signing": {
+          "en": "HMAC-SHA256 via X-Verifik-Signature: t=<unix>,v1=<hex> over `<timestamp>.<rawBody>` (dual v1 emitted during 24h secret rotation; legacy webhooks unsigned until rotated).",
+          "es": "HMAC-SHA256 mediante X-Verifik-Signature: t=<unix>,v1=<hex> sobre `<timestamp>.<rawBody>` (doble v1 durante la rotación de 24h; webhooks heredados sin firma hasta rotar)."
+        },
+        "idempotencyHeader": "X-Verifik-Event-Id",
+        "retryPolicy": {
+          "en": "Up to 6 retries: 1m → 5m → 15m → 1h → 4h → 12h (±10% jitter; honors Retry-After on 429/503; stops permanently on HTTP 410 Gone).",
+          "es": "Hasta 6 reintentos: 1m → 5m → 15m → 1h → 4h → 12h (±10% jitter; respeta Retry-After en 429/503; se detiene permanentemente ante HTTP 410 Gone)."
+        },
+        "timeoutDefaultMs": 10000,
+        "redactedFields": [
+          "signingToken",
+          "accessCode",
+          "faceBase64"
+        ]
+      },
+      "lifecycle": {
+        "preceding": [
+          "smart-sign-envelope-viewed",
+          "smart-sign-envelope-sent"
+        ],
+        "next": []
+      },
+      "sampleHeaders": {
+        "Content-Type": "application/json",
+        "User-Agent": "Verifik-Webhooks/2.0",
+        "X-Verifik-Event": "smart_sign.envelope.declined",
+        "X-Verifik-Event-Id": "evt_6b21d698eccfdc6b1f54s104",
+        "X-Verifik-Timestamp": "1797445800",
+        "X-Verifik-Attempt": "1",
+        "X-Verifik-Signature": "t=1797445800,v1=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      },
+      "samplePayload": {
+        "type": "smart_sign.envelope.declined",
+        "object": {
+          "envelopeId": "6b21d698eccfdc6b1f54cb01",
+          "signerId": "6b21d698eccfdc6b1f54sg01",
+          "signerEmail": "signer@example.com",
+          "reason": "Incorrect fee schedule",
+          "isSandbox": false
+        }
+      },
+      "fields": [
+        {
+          "path": "type",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Exact event type string (`smart_sign.envelope.declined`).",
+            "es": "Tipo exacto del evento (`smart_sign.envelope.declined`)."
+          }
+        },
+        {
+          "path": "object.envelopeId",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "HumanAuthn Sign envelope ID.",
+            "es": "ID del sobre HumanAuthn Sign."
+          }
+        },
+        {
+          "path": "object.signerId",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Signer ID who declined.",
+            "es": "ID del firmante que rechazó."
+          }
+        },
+        {
+          "path": "object.signerEmail",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Signer email address.",
+            "es": "Correo del firmante."
+          }
+        },
+        {
+          "path": "object.reason",
+          "type": "string",
+          "required": false,
+          "description": {
+            "en": "Optional decline reason provided by the signer.",
+            "es": "Motivo opcional del rechazo indicado por el firmante."
+          }
+        }
+      ],
+      "recommendedActions": {
+        "en": [
+          "Mark the envelope workflow as declined and notify the sender so a revised envelope can be issued if needed."
+        ],
+        "es": [
+          "Marca el flujo como rechazado y notifica al remitente para emitir un sobre corregido si aplica."
+        ]
+      },
+      "edgeCases": {
+        "en": [
+          "Terminal event: all pending signing links are immediately invalidated."
+        ],
+        "es": [
+          "Evento terminal: todos los enlaces pendientes se invalidan de inmediato."
+        ]
+      },
+      "testSampleType": "smart_sign.envelope.declined"
+    },
+    {
+      "id": "smart-sign-envelope-voided",
+      "slugEn": "smart-sign-envelope-voided",
+      "slugEs": "smart-sign-envelope-voided",
+      "suffix": "envelope.voided",
+      "fullType": "smart_sign.envelope.voided",
+      "flowPrefixed": false,
+      "pipeline": "core_v2",
+      "domain": "smart_sign",
+      "stepOrder": "5",
+      "severity": "warning",
+      "isTerminal": true,
+      "triggersRetentionPurge": false,
+      "subscriptionPatterns": [
+        "smart_sign.envelope.voided",
+        "smart_sign.*",
+        "*"
+      ],
+      "title": {
+        "en": "Envelope Voided",
+        "es": "Sobre Anulado"
+      },
+      "summary": {
+        "en": "Terminal event fired when the sender or an automated policy voids an in-progress envelope and cancels all remaining links.",
+        "es": "Evento terminal que se dispara cuando el remitente o una política anula un sobre en curso y cancela los enlaces restantes."
+      },
+      "whyAndWhen": {
+        "en": [
+          "Triggered via `POST /v3/smart-sign/envelopes/:id/void` (MCP tool `sign_void_envelope`)."
+        ],
+        "es": [
+          "Se dispara mediante `POST /v3/smart-sign/envelopes/:id/void` (herramienta MCP `sign_void_envelope`)."
+        ]
+      },
+      "howDelivered": {
+        "method": "POST",
+        "envelope": "{ type, object }",
+        "signing": {
+          "en": "HMAC-SHA256 via X-Verifik-Signature: t=<unix>,v1=<hex> over `<timestamp>.<rawBody>` (dual v1 emitted during 24h secret rotation; legacy webhooks unsigned until rotated).",
+          "es": "HMAC-SHA256 mediante X-Verifik-Signature: t=<unix>,v1=<hex> sobre `<timestamp>.<rawBody>` (doble v1 durante la rotación de 24h; webhooks heredados sin firma hasta rotar)."
+        },
+        "idempotencyHeader": "X-Verifik-Event-Id",
+        "retryPolicy": {
+          "en": "Up to 6 retries: 1m → 5m → 15m → 1h → 4h → 12h (±10% jitter; honors Retry-After on 429/503; stops permanently on HTTP 410 Gone).",
+          "es": "Hasta 6 reintentos: 1m → 5m → 15m → 1h → 4h → 12h (±10% jitter; respeta Retry-After en 429/503; se detiene permanentemente ante HTTP 410 Gone)."
+        },
+        "timeoutDefaultMs": 10000,
+        "redactedFields": [
+          "signingToken",
+          "accessCode",
+          "faceBase64"
+        ]
+      },
+      "lifecycle": {
+        "preceding": [
+          "smart-sign-envelope-sent",
+          "smart-sign-envelope-viewed"
+        ],
+        "next": []
+      },
+      "sampleHeaders": {
+        "Content-Type": "application/json",
+        "User-Agent": "Verifik-Webhooks/2.0",
+        "X-Verifik-Event": "smart_sign.envelope.voided",
+        "X-Verifik-Event-Id": "evt_6b21d698eccfdc6b1f54s105",
+        "X-Verifik-Timestamp": "1797445800",
+        "X-Verifik-Attempt": "1",
+        "X-Verifik-Signature": "t=1797445800,v1=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      },
+      "samplePayload": {
+        "type": "smart_sign.envelope.voided",
+        "object": {
+          "envelopeId": "6b21d698eccfdc6b1f54cb01",
+          "title": "Master Services Agreement",
+          "status": "voided",
+          "isSandbox": false
+        }
+      },
+      "fields": [
+        {
+          "path": "type",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Exact event type string (`smart_sign.envelope.voided`).",
+            "es": "Tipo exacto del evento (`smart_sign.envelope.voided`)."
+          }
+        },
+        {
+          "path": "object.envelopeId",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "HumanAuthn Sign envelope ID.",
+            "es": "ID del sobre HumanAuthn Sign."
+          }
+        },
+        {
+          "path": "object.title",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Envelope display title.",
+            "es": "Título del sobre."
+          }
+        },
+        {
+          "path": "object.status",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Envelope status (`voided`).",
+            "es": "Estado del sobre (`voided`)."
+          }
+        },
+        {
+          "path": "object.isSandbox",
+          "type": "boolean",
+          "required": true,
+          "description": {
+            "en": "True for Sandbox envelopes.",
+            "es": "True para sobres Sandbox."
+          }
+        }
+      ],
+      "recommendedActions": {
+        "en": [
+          "Stop automated reminder nudges and close the corresponding agreement request as voided."
+        ],
+        "es": [
+          "Detén recordatorios automáticos y cierra la solicitud de firma como anulada."
+        ]
+      },
+      "edgeCases": {
+        "en": [
+          "Terminal event: voided envelopes cannot be resumed or re-sent; copy the envelope to start a new draft."
+        ],
+        "es": [
+          "Evento terminal: un sobre anulado no puede reanudarse; cópialo para crear un nuevo borrador."
+        ]
+      },
+      "testSampleType": "smart_sign.envelope.voided"
+    },
+    {
+      "id": "smart-sign-envelope-completed",
+      "slugEn": "smart-sign-envelope-completed",
+      "slugEs": "smart-sign-envelope-completed",
+      "suffix": "envelope.completed",
+      "fullType": "smart_sign.envelope.completed",
+      "flowPrefixed": false,
+      "pipeline": "core_v2",
+      "domain": "smart_sign",
+      "stepOrder": "6",
+      "severity": "success",
+      "isTerminal": true,
+      "triggersRetentionPurge": false,
+      "subscriptionPatterns": [
+        "smart_sign.envelope.completed",
+        "smart_sign.*",
+        "*"
+      ],
+      "title": {
+        "en": "Envelope Completed & Sealed",
+        "es": "Sobre Completado y Sellado"
+      },
+      "summary": {
+        "en": "Terminal event fired after every required signer completes, the final PDF is cryptographically sealed, and the hash-chained evidence packet is ready.",
+        "es": "Evento terminal que se dispara cuando todos los firmantes completan, el PDF final se sella criptográficamente y el paquete de evidencia encadenado queda listo."
+      },
+      "whyAndWhen": {
+        "en": [
+          "Emitted by the finalization service once the signed PDF and evidence certificate artifacts are generated and persisted."
+        ],
+        "es": [
+          "Se emite por el servicio de finalización cuando el PDF firmado y el certificado de evidencia están generados y guardados."
+        ]
+      },
+      "howDelivered": {
+        "method": "POST",
+        "envelope": "{ type, object }",
+        "signing": {
+          "en": "HMAC-SHA256 via X-Verifik-Signature: t=<unix>,v1=<hex> over `<timestamp>.<rawBody>` (dual v1 emitted during 24h secret rotation; legacy webhooks unsigned until rotated).",
+          "es": "HMAC-SHA256 mediante X-Verifik-Signature: t=<unix>,v1=<hex> sobre `<timestamp>.<rawBody>` (doble v1 durante la rotación de 24h; webhooks heredados sin firma hasta rotar)."
+        },
+        "idempotencyHeader": "X-Verifik-Event-Id",
+        "retryPolicy": {
+          "en": "Up to 6 retries: 1m → 5m → 15m → 1h → 4h → 12h (±10% jitter; honors Retry-After on 429/503; stops permanently on HTTP 410 Gone).",
+          "es": "Hasta 6 reintentos: 1m → 5m → 15m → 1h → 4h → 12h (±10% jitter; respeta Retry-After en 429/503; se detiene permanentemente ante HTTP 410 Gone)."
+        },
+        "timeoutDefaultMs": 10000,
+        "redactedFields": [
+          "signingToken",
+          "accessCode",
+          "faceBase64"
+        ]
+      },
+      "lifecycle": {
+        "preceding": [
+          "smart-sign-envelope-signed"
+        ],
+        "next": []
+      },
+      "sampleHeaders": {
+        "Content-Type": "application/json",
+        "User-Agent": "Verifik-Webhooks/2.0",
+        "X-Verifik-Event": "smart_sign.envelope.completed",
+        "X-Verifik-Event-Id": "evt_6b21d698eccfdc6b1f54s106",
+        "X-Verifik-Timestamp": "1797445800",
+        "X-Verifik-Attempt": "1",
+        "X-Verifik-Signature": "t=1797445800,v1=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      },
+      "samplePayload": {
+        "type": "smart_sign.envelope.completed",
+        "object": {
+          "envelopeId": "6b21d698eccfdc6b1f54cb01",
+          "title": "Master Services Agreement",
+          "status": "completed",
+          "isSandbox": false
+        }
+      },
+      "fields": [
+        {
+          "path": "type",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Exact event type string (`smart_sign.envelope.completed`).",
+            "es": "Tipo exacto del evento (`smart_sign.envelope.completed`)."
+          }
+        },
+        {
+          "path": "object.envelopeId",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "HumanAuthn Sign envelope ID.",
+            "es": "ID del sobre HumanAuthn Sign."
+          }
+        },
+        {
+          "path": "object.title",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Envelope display title.",
+            "es": "Título del sobre."
+          }
+        },
+        {
+          "path": "object.status",
+          "type": "string",
+          "required": true,
+          "description": {
+            "en": "Envelope status (`completed`).",
+            "es": "Estado del sobre (`completed`)."
+          }
+        },
+        {
+          "path": "object.isSandbox",
+          "type": "boolean",
+          "required": true,
+          "description": {
+            "en": "True for Sandbox envelopes.",
+            "es": "True para sobres Sandbox."
+          }
+        }
+      ],
+      "recommendedActions": {
+        "en": [
+          "Archive the signed PDF and evidence packet via `GET /v3/smart-sign/envelopes/:id/download?type=signed|evidence` and record completion audit hash via `GET /v3/smart-sign/envelopes/:id/audit?format=json`."
+        ],
+        "es": [
+          "Archiva el PDF firmado y el paquete de evidencia vía `GET /v3/smart-sign/envelopes/:id/download?type=signed|evidence` y guarda el hash de auditoría desde `GET /v3/smart-sign/envelopes/:id/audit?format=json`."
+        ]
+      },
+      "edgeCases": {
+        "en": [
+          "Terminal event: check `isSandbox` before promoting completed documents into production legal archives."
+        ],
+        "es": [
+          "Evento terminal: verifica `isSandbox` antes de mover documentos completados a archivos legales de producción."
+        ]
+      },
+      "testSampleType": "smart_sign.envelope.completed"
     }
   ]
 }
