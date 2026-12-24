@@ -128,7 +128,7 @@ A feature must have both `code` and `url`, and must not be marked `legacy`, to b
 
 ### Narrowing a large tool list
 
-The tool count depends on the account. The server ships **68 built-in tools** (2 meta helpers, 1 Workbench MCP App launcher, 8 curated verification tools, 13 SmartEnroll & HumanID tools, 8 SmartScan & Document Liveness tools, 12 Core Webhooks & Event Catalog tools, 5 Unified Plans & SmartFleet tools, and 15 model-facing + 4 app-only Reports B2C tools) plus your live account AppFeature catalog (**184** non-legacy proxy endpoints in `data/catalog-snapshot.json`, **252** total). Some MCP clients struggle with large tool lists. Narrow what is registered at startup (or per request on `/mcp` via `?country=`, `?base_category=`, `?codes=`, `?smartcheck_only=1`, `?read_only=1` and `x-verifik-*` headers):
+The tool count depends on the account. The server ships **98 built-in tools** (2 meta helpers, 1 Workbench MCP App launcher, 8 curated verification tools, 13 SmartEnroll & HumanID tools, 8 SmartScan & Document Liveness tools, 12 Core Webhooks & Event Catalog tools, 5 Unified Plans & SmartFleet tools, 30 HumanAuthn Sign `sign_*` tools, and 15 model-facing + 4 app-only Reports B2C tools) plus your live account AppFeature catalog (**184** non-legacy proxy endpoints in `data/catalog-snapshot.json`, **282** total). Some MCP clients struggle with large tool lists. Narrow what is registered at startup (or per request on `/mcp` via `?country=`, `?base_category=`, `?codes=`, `?smartcheck_only=1`, `?read_only=1` and `x-verifik-*` headers):
 
 ```bash
 # Colombia only
@@ -196,6 +196,7 @@ In addition to the dynamic AppFeature catalog, `@verifik/mcp` ships built-in fir
 | **SmartScan & Document Liveness** (`lib/smartscan-tools.js`) | 8 | `verifik_list_document_scans`, `verifik_document_scans_summary`, `verifik_get_document_scan`, `verifik_manual_verify_scan`, `verifik_manual_name_review`, `verifik_list_document_liveness`, `verifik_get_document_liveness`, `verifik_delete_document_liveness` (`confirm: true`) |
 | **Core Webhooks & Delivery Logs** (`lib/webhook-tools.js`) | 12 | `verifik_list_webhooks`, `verifik_get_webhook`, `verifik_create_webhook`, `verifik_update_webhook`, `verifik_delete_webhook` (`confirm: true`), `verifik_rotate_webhook_secret` (`confirm: true`), `verifik_test_webhook`, `verifik_list_webhook_events`, `verifik_get_webhook_event`, `verifik_resend_webhook_event`, `verifik_list_webhook_event_types` (offline), `verifik_describe_webhook_event` (offline) |
 | **Unified Plans & SmartFleet** (`lib/fleet-plans-tools.js`) | 5 | `verifik_list_subscription_plans`, `verifik_get_my_subscription`, `verifik_fleet_list_assets`, `verifik_fleet_list_alerts`, `verifik_fleet_list_watch_rules` |
+| **HumanAuthn Sign** (`lib/smartsign-tools.js`) | 30 | `sign_get_account_and_pricing`, `sign_list_registry_catalog`, `sign_list_smart_check_profiles`, `sign_set_sandbox_mode`, `sign_list_envelopes`, `sign_get_envelope`, `sign_get_envelope_audit`, `sign_create_upload_url`, `sign_confirm_upload`, `sign_configure_signers`, `sign_place_fields`, `sign_send_envelope`, `sign_validate_signer_registry`, `sign_get_signer_id_verification`, `sign_review_id_verification`, `sign_generate_background_report`, `sign_list_templates`, `sign_get_template`, `sign_save_template`, `sign_use_template`, `sign_bulk_send_template`, `sign_get_bulk_batch`, `sign_delete_template` (`confirm: true`), `sign_nudge_envelope`, `sign_get_download_url`, `sign_create_signer_link`, `sign_preview_human_id`, `sign_void_envelope` (`confirm: true`), `sign_get_settings`, `sign_update_settings` |
 
 ### 7. Vehicle Reports (B2C) & MCP App (`lib/reports-tools.js`)
 
@@ -526,7 +527,7 @@ Non-2xx responses are returned as structured JSON (marked with `isError: true`) 
 
 ## Country coverage
 
-The exact tools you see depend on **your Verifik plan and enabled features**. The catalog snapshot lists **184** non-legacy AppFeature endpoints alongside the **68** built-in tools (**252** total). `verifik_get_started` appears only when the token is missing or rejected.
+The exact tools you see depend on **your Verifik plan and enabled features**. The catalog snapshot lists **184** non-legacy AppFeature endpoints alongside the **98** built-in tools (**282** total). `verifik_get_started` appears only when the token is missing or rejected.
 
 See the full generated catalog in [docs/endpoints.md](docs/endpoints.md) — every built-in toolset plus country-by-country AppFeature endpoints with method, path, and price per call.
 

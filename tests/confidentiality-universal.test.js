@@ -179,9 +179,9 @@ describe("universal confidentiality scrubbing", () => {
 		assert.equal("provider" in checked, false);
 	});
 
-	it("emits zero restricted confidentiality leaks across all 84 webhook catalog events and verifik_describe_webhook_event outputs", async () => {
+	it("emits zero restricted confidentiality leaks across all 90 webhook catalog events and verifik_describe_webhook_event outputs", async () => {
 		const catalog = loadWebhookEventsCatalog();
-		assert.equal(catalog.events.length, 84, `Expected 84 webhook events, got ${catalog.events.length}`);
+		assert.equal(catalog.events.length, 90, `Expected 90 webhook events, got ${catalog.events.length}`);
 
 		const catalogLeaks = [];
 		for (const event of catalog.events) {
