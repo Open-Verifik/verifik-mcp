@@ -17,6 +17,7 @@ const { buildServer } = require("./lib/mcp-server");
 const {
 	OAUTH_PROTECTED_RESOURCE_PATH,
 	OAUTH_PROTECTED_RESOURCE_MCP_PATH,
+	OAUTH_PROTECTED_RESOURCE_LITE_PATH,
 	OAUTH_AUTH_SERVER_PATH,
 	OAUTH_REGISTER_PATH,
 	OAUTH_AUTHORIZE_PATH,
@@ -31,6 +32,7 @@ const {
 } = require("./lib/oauth");
 
 const MCP_PATH = "/mcp";
+const MCP_LITE_PATH = "/mcp/lite";
 const HEALTH_PATH = "/healthz";
 const ROOT_PATH = "/";
 const FAVICON_PATH = "/favicon.svg";
@@ -114,10 +116,12 @@ const publicPath = (rawUrl) => {
 	if (path === ROOT_PATH) return ROOT_PATH;
 	if (path === FAVICON_PATH) return FAVICON_PATH;
 	if (path === MCP_PATH || path === `${MCP_PATH}/`) return MCP_PATH;
+	if (path === MCP_LITE_PATH || path === `${MCP_LITE_PATH}/`) return MCP_LITE_PATH;
 	if (path === HEALTH_PATH || path === `${HEALTH_PATH}/`) return HEALTH_PATH;
 	if (path === OAUTH_PROTECTED_RESOURCE_PATH || path === OAUTH_PROTECTED_RESOURCE_MCP_PATH) {
 		return OAUTH_PROTECTED_RESOURCE_PATH;
 	}
+	if (path === OAUTH_PROTECTED_RESOURCE_LITE_PATH) return OAUTH_PROTECTED_RESOURCE_LITE_PATH;
 	if (path === OAUTH_AUTH_SERVER_PATH) return OAUTH_AUTH_SERVER_PATH;
 	if (path === OAUTH_REGISTER_PATH) return OAUTH_REGISTER_PATH;
 	if (path === OAUTH_AUTHORIZE_PATH) return OAUTH_AUTHORIZE_PATH;
@@ -436,7 +440,7 @@ const createHttpServer = (options = {}) => {
 			}
 
 			if (req.method === "OPTIONS") {
-				if (path !== MCP_PATH) {
+				if (path !== MCP_PATH && path !== MCP_LITE_PATH) {
 					status = 404;
 					sendJson(res, status, { error: "not_found", message: "Not found." }, sharedHeaders);
 					return;
@@ -482,7 +486,11 @@ const createHttpServer = (options = {}) => {
 
 			const origin = resolvePublicOrigin(req, settings.publicOrigin);
 
-			if (path === OAUTH_PROTECTED_RESOURCE_PATH || path === OAUTH_AUTH_SERVER_PATH) {
+			if (
+				path === OAUTH_PROTECTED_RESOURCE_PATH ||
+				path === OAUTH_PROTECTED_RESOURCE_LITE_PATH ||
+				path === OAUTH_AUTH_SERVER_PATH
+			) {
 				if (req.method !== "GET" && req.method !== "HEAD") {
 					status = 405;
 					sendJson(res, status, { error: "method_not_allowed", message: "Use GET." }, { ...sharedHeaders, allow: "GET, HEAD" });
@@ -490,9 +498,13 @@ const createHttpServer = (options = {}) => {
 				}
 				status = 200;
 				const payload =
-					path === OAUTH_PROTECTED_RESOURCE_PATH
-						? buildProtectedResourceMetadata(origin, settings.oauthIssuer)
-						: buildAuthorizationServerMetadata(origin, settings.oauthIssuer);
+					path === OAUTH_AUTH_SERVER_PATH
+						? buildAuthorizationServerMetadata(origin, settings.oauthIssuer)
+						: buildProtectedResourceMetadata(
+								origin,
+								settings.oauthIssuer,
+								path === OAUTH_PROTECTED_RESOURCE_LITE_PATH ? MCP_LITE_PATH : MCP_PATH
+							);
 				if (req.method === "HEAD") {
 					const body = JSON.stringify(payload);
 					res.writeHead(status, {
@@ -822,6 +834,13 @@ const createHttpServer = (options = {}) => {
 				return;
 			}
 
+			const lite = path === MCP_LITE_PATH;
+			const wwwAuthenticate = buildWwwAuthenticateHeader(
+				origin,
+				"invalid_token",
+				lite ? OAUTH_PROTECTED_RESOURCE_LITE_PATH : OAUTH_PROTECTED_RESOURCE_PATH
+			);
+
 			const credential = extractCredential(req);
 			if (!credential.token) {
 				status = 401;
@@ -836,7 +855,7 @@ const createHttpServer = (options = {}) => {
 					},
 					{
 						...sharedHeaders,
-						"www-authenticate": buildWwwAuthenticateHeader(origin, "invalid_token"),
+						"www-authenticate": wwwAuthenticate,
 					}
 				);
 				return;
@@ -854,7 +873,7 @@ const createHttpServer = (options = {}) => {
 					},
 					{
 						...sharedHeaders,
-						"www-authenticate": buildWwwAuthenticateHeader(origin, "invalid_token"),
+						"www-authenticate": wwwAuthenticate,
 					}
 				);
 				return;
@@ -928,7 +947,7 @@ const createHttpServer = (options = {}) => {
 					},
 					{
 						...sharedHeaders,
-						"www-authenticate": buildWwwAuthenticateHeader(origin, "invalid_token"),
+						"www-authenticate": wwwAuthenticate,
 					}
 				);
 				return;
@@ -999,6 +1018,7 @@ const createHttpServer = (options = {}) => {
 				log: () => {},
 				listChanged: false,
 				maxResultChars: settings.maxResultChars,
+				lite,
 			});
 			const transport = new StreamableHTTPServerTransport({
 				sessionIdGenerator: undefined,
@@ -1083,6 +1103,7 @@ if (require.main === module) {
 
 module.exports = {
 	MCP_PATH,
+	MCP_LITE_PATH,
 	HEALTH_PATH,
 	createHttpServer,
 	startHttpServer,
