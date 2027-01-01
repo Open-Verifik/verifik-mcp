@@ -13,6 +13,12 @@ claude mcp add --transport http verifik https://mcp.verifik.co/mcp \
   --header "Authorization: Bearer $VERIFIK_API_TOKEN"
 ```
 
+To load only 3 tools instead of the full set, use the [lite address](../hosted.md#lite-address-3-tools):
+
+```bash
+claude mcp add --transport http verifik https://mcp.verifik.co/mcp/lite
+```
+
 Restart the session, then ask Claude to call `verifik_list_catalog`.
 
 A missing or rejected token returns HTTP 401 from `https://mcp.verifik.co/mcp`. `/healthz` does not need a token.

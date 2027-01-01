@@ -84,6 +84,8 @@ claude mcp add --transport http verifik https://mcp.verifik.co/mcp \
   --header "Authorization: Bearer $VERIFIK_API_TOKEN"
 ```
 
+For an assistant with limited context, `https://mcp.verifik.co/mcp/lite` exposes the same catalog through 3 tools: list the catalog, get a feature, run a check. See [docs/hosted.md](docs/hosted.md#lite-address-3-tools).
+
 `GET /healthz` is public. `/mcp` returns HTTP 401 with a `WWW-Authenticate` OAuth discovery header when unauthenticated. Per-request query parameters (`?read_only=1`, `?country=`, `?base_category=`, `?codes=`, `?smartcheck_only=1`) and matching `x-verifik-*` headers slice the tenant catalog per request. Run the same process yourself with `npm run start:http` or the included `Dockerfile`. Environment variables, OAuth settings, CORS, rate limits, and the log format are in [docs/hosted.md](docs/hosted.md). Client snippets: [Claude Code](docs/clients/claude-code.md), [Claude Desktop](docs/clients/claude-desktop.md), [ChatGPT](docs/clients/chatgpt.md), [Cursor](docs/clients/cursor.md), [VS Code](docs/clients/vscode.md).
 
 ## Integrate in 5 minutes

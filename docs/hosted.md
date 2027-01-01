@@ -11,7 +11,7 @@ npm ci --omit=dev
 npm run start:http
 ```
 
-The process listens on `0.0.0.0:8080` unless `PORT` is set. `GET /` and `HEAD /` serve the HTML landing page. `GET /favicon.svg` serves the mark. `GET /healthz` is public and returns `{ "status": "ok", "version": "<package version>" }`. OAuth 2.1 endpoints (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `/oauth/register`, `/oauth/authorize`, `/oauth/token`) handle PKCE browser sign-in. Any other path returns JSON `{ "error": "not_found" }`. `POST`, `GET`, and `DELETE` on `/mcp` require a valid OAuth access token or API token:
+The process listens on `0.0.0.0:8080` unless `PORT` is set. `GET /` and `HEAD /` serve the HTML landing page. `GET /favicon.svg` serves the mark. `GET /healthz` is public and returns `{ "status": "ok", "version": "<package version>" }`. OAuth 2.1 endpoints (`/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `/oauth/register`, `/oauth/authorize`, `/oauth/token`) handle PKCE browser sign-in. Any other path returns JSON `{ "error": "not_found" }`. `POST`, `GET`, and `DELETE` on `/mcp` and `/mcp/lite` require a valid OAuth access token or API token:
 
 ```bash
 curl -sS https://mcp.verifik.co/healthz
@@ -37,9 +37,21 @@ docker run --rm -p 8080:8080 \
 
 The image runs `node http.js` as the `node` user. Do not pass `VERIFIK_API_TOKEN` into the container. Clients send the token per request.
 
+## Lite address: 3 tools
+
+`https://mcp.verifik.co/mcp/lite` serves the same account with only three tools, so an assistant spends little of its context on tool definitions:
+
+| Tool | Cost | Purpose |
+| --- | --- | --- |
+| `verifik_list_catalog` | Free | Find checks by `query`, `country` and `baseCategory` |
+| `verifik_get_feature` | Free | Read one check's credit cost and input schema by `code` |
+| `verifik_run_check` | The check's credits | Run one check: `code` plus its fields in `input` |
+
+Sign-in, scopes, rate limit, validation, credit charging and the filters below are the same as on `/mcp`. Deletions, payments and the account tools (projects, webhooks, Sign, vehicle reports) are only on `/mcp`. There are no prompts or MCP App views here.
+
 ## Per-request filters
 
-In addition to process-level defaults, each `/mcp` request can slice the tenant's cached catalog using query parameters or headers:
+In addition to process-level defaults, each `/mcp` or `/mcp/lite` request can slice the tenant's cached catalog using query parameters or headers:
 
 | Query parameter | Header | Example |
 | --- | --- | --- |

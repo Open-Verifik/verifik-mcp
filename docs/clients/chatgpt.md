@@ -9,4 +9,6 @@ ChatGPT custom MCP connectors connect to `https://mcp.verifik.co/mcp` using **OA
 
 You can also append per-request catalog filters to the URL, for example `https://mcp.verifik.co/mcp?country=CO,MX&read_only=1`.
 
+To load only 3 tools instead of the full set, enter `https://mcp.verifik.co/mcp/lite` in step 2. See the [lite address](../hosted.md#lite-address-3-tools).
+
 Do not paste `npx` into a ChatGPT connector — remote connectors use the hosted Streamable HTTP endpoint.
