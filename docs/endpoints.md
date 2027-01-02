@@ -1,6 +1,6 @@
 # Verifik MCP tool & endpoint catalog
 
-Generated from built-in toolsets (98 tools) and `data/catalog-snapshot.json` (184 non-legacy AppFeature endpoints).
+Generated from built-in toolsets (104 tools) and `data/catalog-snapshot.json` (192 non-legacy AppFeature endpoints).
 Regenerate with:
 
 ```bash
@@ -124,6 +124,17 @@ Prices in the AppFeature catalog tables are per successful API call (USD credits
 | `sign_preview_human_id` | Read-only | Inspect the public, non-biometric seal summary (issuance timestamp, document integrity reference, and verification status) of a HumanID credential via POST /v3/smart-sign/public/verify/human-id/preview. Does not decrypt or expose biometric templates. Free: does not charge credits. |
 | `sign_get_settings` | Read-only | Retrieve workspace branding, default envelope deadline and reminder intervals, consent disclosure text, signature meanings, retention days, Sandbox mode, biometric escrow flag, and embed allowed origins via GET /v3/smart-sign/settings. Free: does not charge credits. |
 | `sign_update_settings` | Write | Update workspace branding, default deadlines/reminders, consent disclosure, allowed signature meanings, retention days, Sandbox mode, biometric escrow, or embed allowed origins via PUT /v3/smart-sign/settings. Free: does not charge credits. |
+
+### Court-Case Monitoring Tools (6)
+
+| Tool | Access | Description |
+| --- | --- | --- |
+| `verifik_court_monitoring_list_portfolios` | Read-only | List court-case monitoring portfolios on this account. Free: listing does not charge credits. Each active monitored case is billed separately per UTC month. |
+| `verifik_court_monitoring_get_portfolio` | Read-only | Return one monitoring portfolio and the cases in it. Free: reading a portfolio does not charge credits. Input: id. |
+| `verifik_court_monitoring_create_portfolio` | Write | Create a court-case monitoring portfolio. Creating the portfolio does not charge credits. Cases added later to an active portfolio are billed per UTC month. Inputs: name, optional scheduleHours and active. |
+| `verifik_court_monitoring_add_items` | Write | Add cases to a monitoring portfolio. Each item is either a radicado, or a subject with documentType and documentNumber. Those two groups are mutually exclusive. Adding a case to an active portfolio charges the monthly case fee. |
+| `verifik_court_monitoring_list_changes` | Read-only | Read stored sweep results for a portfolio: new case actions, new subject cases, and failed checks. Free: reading changes does not charge credits. Inputs: id and optional since (ISO date). |
+| `verifik_court_monitoring_sweep` | Write | Run a sweep of a monitoring portfolio and store the results. A sweep checks at most 25 already billed cases and does not add a per-call lookup charge. Input: id. Read the stored results with verifik_court_monitoring_list_changes. |
 
 ### Vehicle Reports B2C Tools (Model-Facing) (15)
 
@@ -306,7 +317,7 @@ Prices in the AppFeature catalog tables are per successful API call (USD credits
 
 ## Colombia {#colombia}
 
-**70** endpoints.
+**78** endpoints.
 
 ### background check
 
@@ -381,9 +392,17 @@ Prices in the AppFeature catalog tables are per successful API call (USD credits
 | Tool | Description | Method & path | Price |
 | --- | --- | --- | --- |
 | `colombia_api_lawyers_certificate` | Colombia - Certificate of Validity for Legal Professionals | `GET` `v2/co/rama/certificado/vigencia` | $0.30 |
-| `colombia_api_judicial_process_details` | Colombia - Retrieve Details of a Legal Process by Number | `GET` `v2/co/rama/proceso` | $0.30 |
+| `colombia_api_judicial_process_details` | Colombia - Retrieve Details of a Legal Process by Number | `GET` `v2/co/rama/proceso/:processNumber` | $0.30 |
+| `colombia_api_fiscalia_caso` | Colombia — Criminal case lookup | `GET` `v2/co/fiscalia/caso` | $0.10 |
+| `colombia_api_judicial_audiencias` | Colombia — Judicial hearings | `GET` `v2/co/rama/audiencias` | $0.10 |
+| `colombia_api_judicial_audiencias_agenda` | Colombia — Judicial hearings agenda | `GET` `v2/co/rama/audiencias/agenda` | $0.10 |
+| `colombia_api_judicial_radicado` | Colombia — Judicial process by radicado | `GET` `v2/co/rama/radicado` | $0.10 |
 | `colombia_api_judicial_processes` | Colombia — Judicial processes | `GET` `v2/co/rama/procesos` | $0.30 |
+| `colombia_api_judicial_publicaciones` | Colombia — Judicial publications | `GET` `v2/co/rama/publicaciones` | $0.10 |
 | `colombia_api_lawyers` | Colombia — Lawyer lookup | `GET` `v2/co/rama/abogados` | $0.30 |
+| `colombia_api_samai_corporaciones` | Colombia — SAMAI corporations | `GET` `v2/co/samai/corporaciones` | $0.10 |
+| `colombia_api_samai_procesos` | Colombia — SAMAI process search | `GET` `v2/co/samai/procesos` | $0.10 |
+| `colombia_api_tyba_procesos` | Colombia — TYBA process search | `GET` `v2/co/rama/tyba/procesos` | $0.15 |
 
 ### military
 
