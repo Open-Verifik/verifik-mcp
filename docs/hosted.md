@@ -47,7 +47,7 @@ The image runs `node http.js` as the `node` user. Do not pass `VERIFIK_API_TOKEN
 | `verifik_get_feature` | Free | Read one check's credit cost and input schema by `code` |
 | `verifik_run_check` | The check's credits | Run one check: `code` plus its fields in `input` |
 
-Sign-in, scopes, rate limit, validation, credit charging and the filters below are the same as on `/mcp`. Deletions, payments and the account tools (projects, webhooks, Sign, vehicle reports) are only on `/mcp`. There are no prompts or MCP App views here.
+Sign-in, scopes, rate limit, validation, credit charging and the filters below are the same as on `/mcp`. Deletions, payments and the account tools (projects, webhooks, Sign, court-case monitoring, vehicle reports) are only on `/mcp`. There are no prompts or MCP App views here.
 
 ## Per-request filters
 

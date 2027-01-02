@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-16T19:43:31.356Z",
-  "source": "production AppFeature catalog (GET /v2/app-features/my-list)",
-  "featureCount": 185,
+  "generatedAt": "2027-01-02T08:05:38.278Z",
+  "source": "production AppFeature catalog plus Colombia court features from verifik-backend development (PRs #2030-#2039)",
+  "featureCount": 194,
   "features": [
     {
       "code": "argentina_api_vehicle",
@@ -2202,7 +2202,7 @@
           "default": null,
           "min": null,
           "max": null,
-          "description": null
+          "description": "Parámetro de ruta: **`idProceso` de 7-10 dígitos** o **radicado de 20-25 dígitos** (`llaveProceso`). Solo dígitos, sin espacios."
         }
       ]
     },
@@ -2455,7 +2455,7 @@
           "default": null,
           "min": null,
           "max": null,
-          "description": null
+          "description": "CC` o `NIT`."
         },
         {
           "field": "documentNumber",
@@ -2465,7 +2465,70 @@
           "default": null,
           "min": null,
           "max": null,
-          "description": null
+          "description": "Número de documento o NIT."
+        },
+        {
+          "field": "name",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Nombre o razón social. Excluyente con documentType/documentNumber."
+        },
+        {
+          "field": "personType",
+          "type": "String",
+          "required": false,
+          "enum": [
+            "nat",
+            "jur"
+          ],
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "nat o jur. Requerido con name."
+        },
+        {
+          "field": "courtCode",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Código de despacho opcional."
+        },
+        {
+          "field": "onlyActive",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "true para solo procesos activos."
+        },
+        {
+          "field": "page",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Página de resultados."
+        },
+        {
+          "field": "activeWithinDays",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Filtra por fechaUltimaActuacion dentro de N días."
         }
       ]
     },
@@ -7619,8 +7682,8 @@
       "country": "world",
       "url": "v2/face-recognition/persons/@monitor.personId",
       "method": "DELETE",
-      "price": 0.00001,
-      "smartCheckPrice": 0.00001,
+      "price": 1e-05,
+      "smartCheckPrice": 1e-05,
       "baseCategory": "AntiSpoofing",
       "group": "faceRecognition",
       "smartCheckEnabled": false,
@@ -7883,6 +7946,408 @@
           "field": "lang",
           "type": "String",
           "required": false
+        }
+      ]
+    },
+    {
+      "code": "colombia_api_judicial_radicado",
+      "name": "Colombia — Judicial process by radicado",
+      "nameES": "Colombia — Proceso judicial por radicado",
+      "country": "Colombia",
+      "url": "v2/co/rama/radicado",
+      "method": "GET",
+      "price": 0.1,
+      "smartCheckPrice": 0.1,
+      "baseCategory": "judicial",
+      "group": "apiRequest",
+      "smartCheckEnabled": false,
+      "legacy": false,
+      "dependencies": [
+        {
+          "field": "radicado",
+          "type": "String",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Radicado de 20-25 dígitos."
+        },
+        {
+          "field": "onlyActive",
+          "type": "String",
+          "required": false,
+          "enum": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Si es true, solo procesos activos."
+        },
+        {
+          "field": "page",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Página de resultados."
+        }
+      ]
+    },
+    {
+      "code": "colombia_api_samai_corporaciones",
+      "name": "Colombia — SAMAI corporations",
+      "nameES": "Colombia — SAMAI corporations",
+      "country": "Colombia",
+      "url": "v2/co/samai/corporaciones",
+      "method": "GET",
+      "price": 0.1,
+      "smartCheckPrice": 0.1,
+      "baseCategory": "judicial",
+      "group": "apiRequest",
+      "smartCheckEnabled": false,
+      "legacy": false,
+      "dependencies": []
+    },
+    {
+      "code": "colombia_api_samai_procesos",
+      "name": "Colombia — SAMAI process search",
+      "nameES": "Colombia — SAMAI process search",
+      "country": "Colombia",
+      "url": "v2/co/samai/procesos",
+      "method": "GET",
+      "price": 0.1,
+      "smartCheckPrice": 0.1,
+      "baseCategory": "judicial",
+      "group": "apiRequest",
+      "smartCheckEnabled": false,
+      "legacy": false,
+      "dependencies": [
+        {
+          "field": "radicado",
+          "type": "String",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "23-digit radicado."
+        },
+        {
+          "field": "corporacion",
+          "type": "String",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Corporation code from /v2/co/samai/corporaciones."
+        },
+        {
+          "field": "page",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Page number."
+        }
+      ]
+    },
+    {
+      "code": "colombia_api_judicial_publicaciones",
+      "name": "Colombia — Judicial publications",
+      "nameES": "Colombia — Publicaciones procesales",
+      "country": "Colombia",
+      "url": "v2/co/rama/publicaciones",
+      "method": "GET",
+      "price": 0.1,
+      "smartCheckPrice": 0.1,
+      "baseCategory": "judicial",
+      "group": "apiRequest",
+      "smartCheckEnabled": false,
+      "legacy": false,
+      "dependencies": [
+        {
+          "field": "fromDate",
+          "type": "String",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Start date YYYY-MM-DD."
+        },
+        {
+          "field": "toDate",
+          "type": "String",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "End date YYYY-MM-DD."
+        },
+        {
+          "field": "courtCode",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "12-digit court code."
+        },
+        {
+          "field": "department",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Optional department filter."
+        },
+        {
+          "field": "city",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Optional city filter."
+        },
+        {
+          "field": "category",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Publication category, for example Edictos."
+        },
+        {
+          "field": "radicado",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Optional 23-digit radicado. Narrows the court and keeps matching publications."
+        },
+        {
+          "field": "page",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Page number."
+        }
+      ]
+    },
+    {
+      "code": "colombia_api_judicial_audiencias",
+      "name": "Colombia — Judicial hearings",
+      "nameES": "Colombia — Judicial hearings",
+      "country": "Colombia",
+      "url": "v2/co/rama/audiencias",
+      "method": "GET",
+      "price": 0.1,
+      "smartCheckPrice": 0.1,
+      "baseCategory": "judicial",
+      "group": "apiRequest",
+      "smartCheckEnabled": false,
+      "legacy": false,
+      "dependencies": [
+        {
+          "field": "radicado",
+          "type": "String",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "23-digit radicado."
+        },
+        {
+          "field": "page",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Page number."
+        }
+      ]
+    },
+    {
+      "code": "colombia_api_judicial_audiencias_agenda",
+      "name": "Colombia — Judicial hearings agenda",
+      "nameES": "Colombia — Judicial hearings agenda",
+      "country": "Colombia",
+      "url": "v2/co/rama/audiencias/agenda",
+      "method": "GET",
+      "price": 0.1,
+      "smartCheckPrice": 0.1,
+      "baseCategory": "judicial",
+      "group": "apiRequest",
+      "smartCheckEnabled": false,
+      "legacy": false,
+      "dependencies": [
+        {
+          "field": "fromDate",
+          "type": "String",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Start date YYYY-MM-DD."
+        },
+        {
+          "field": "toDate",
+          "type": "String",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "End date YYYY-MM-DD."
+        },
+        {
+          "field": "courtCode",
+          "type": "String",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "12-digit court code."
+        },
+        {
+          "field": "page",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Page number."
+        }
+      ]
+    },
+    {
+      "code": "colombia_api_fiscalia_caso",
+      "name": "Colombia — Criminal case lookup",
+      "nameES": "Colombia — Consulta de noticia criminal",
+      "country": "Colombia",
+      "url": "v2/co/fiscalia/caso",
+      "method": "GET",
+      "price": 0.1,
+      "smartCheckPrice": 0.1,
+      "baseCategory": "judicial",
+      "group": "apiRequest",
+      "smartCheckEnabled": false,
+      "legacy": false,
+      "dependencies": [
+        {
+          "field": "registrationNumber",
+          "type": "String",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "min": 21,
+          "max": 23,
+          "description": "Noticia criminal number, 21 or 23 digits."
+        }
+      ]
+    },
+    {
+      "code": "colombia_api_tyba_procesos",
+      "name": "Colombia — TYBA process search",
+      "nameES": "Colombia — Consulta TYBA por documento",
+      "country": "Colombia",
+      "url": "v2/co/rama/tyba/procesos",
+      "method": "GET",
+      "price": 0.15,
+      "smartCheckPrice": 0.15,
+      "baseCategory": "judicial",
+      "group": "apiRequest",
+      "smartCheckEnabled": false,
+      "legacy": false,
+      "dependencies": [
+        {
+          "field": "documentType",
+          "type": "String",
+          "required": true,
+          "enum": [
+            "CC",
+            "NIT",
+            "CE",
+            "TI",
+            "PA",
+            "RC",
+            "PEP",
+            "PPT"
+          ],
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "Document type."
+        },
+        {
+          "field": "documentNumber",
+          "type": "String",
+          "required": true,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": 15,
+          "description": "Document number."
+        },
+        {
+          "field": "page",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": "1",
+          "min": null,
+          "max": null,
+          "description": "Result page. Each page has up to 100 rows."
+        },
+        {
+          "field": "includeDetail",
+          "type": "String",
+          "required": false,
+          "enum": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "When true, also fetch sujetos and actuaciones for radicado."
+        },
+        {
+          "field": "radicado",
+          "type": "String",
+          "required": false,
+          "enum": null,
+          "default": null,
+          "min": null,
+          "max": null,
+          "description": "23-digit radicado on the requested page, used with includeDetail."
         }
       ]
     }

@@ -122,6 +122,10 @@
 		"document-liveness": {
 			"method": "POST",
 			"url": "v2/document-liveness"
+		},
+		"colombia_api_judicial_process_details": {
+			"method": "GET",
+			"url": "v2/co/rama/proceso/:processNumber"
 		}
 	},
 	"parameterAliases": {
@@ -333,12 +337,177 @@
 			}
 		},
 		"colombia_api_judicial_processes": {
+			"validation": "judicial_process_search",
 			"fields": {
 				"documentType": {
-					"description": "Document type: CC or NIT."
+					"description": "Document type: CC or NIT. Use with documentNumber. Mutually exclusive with name and personType."
 				},
 				"documentNumber": {
-					"description": "Document number."
+					"description": "Document or NIT number. Use with documentType. Mutually exclusive with name and personType."
+				},
+				"name": {
+					"description": "Person name or company legal name. Use with personType. Mutually exclusive with documentType and documentNumber."
+				},
+				"personType": {
+					"description": "nat for a natural person, jur for a legal entity. Required with name.",
+					"enum": ["nat", "jur"]
+				},
+				"courtCode": {
+					"description": "Optional court office code to narrow the search."
+				},
+				"onlyActive": {
+					"description": "Optional. true returns only active processes.",
+					"enum": ["true", "false"]
+				},
+				"page": {
+					"description": "Optional page number. Default 1."
+				},
+				"activeWithinDays": {
+					"description": "Optional. Keep processes whose last action is within this many days."
+				}
+			}
+		},
+		"colombia_api_judicial_process_details": {
+			"fields": {
+				"processNumber": {
+					"description": "Path identifier: 7-10 digit idProceso, or 20-25 digit radicado. Digits only.",
+					"pattern": "^\\d{7,10}$|^\\d{20,25}$"
+				}
+			}
+		},
+		"colombia_api_judicial_radicado": {
+			"fields": {
+				"radicado": {
+					"description": "20-25 digit radicado (llaveProceso). Digits only.",
+					"minLength": 20,
+					"maxLength": 25,
+					"pattern": "^\\d{20,25}$"
+				},
+				"onlyActive": {
+					"description": "Optional. true returns only active processes.",
+					"enum": ["true", "false"]
+				},
+				"page": {
+					"description": "Optional page number. Default 1."
+				}
+			}
+		},
+		"colombia_api_samai_procesos": {
+			"fields": {
+				"radicado": {
+					"description": "23-digit radicado. Digits only.",
+					"minLength": 23,
+					"maxLength": 23,
+					"pattern": "^\\d{23}$"
+				},
+				"corporacion": {
+					"description": "Corporation code from colombia_api_samai_corporaciones."
+				},
+				"page": {
+					"description": "Optional page number. Default 1."
+				}
+			}
+		},
+		"colombia_api_judicial_publicaciones": {
+			"extraFields": {
+				"department": {
+					"description": "Optional department filter."
+				},
+				"city": {
+					"description": "Optional city filter."
+				}
+			},
+			"fields": {
+				"fromDate": {
+					"description": "Start date.",
+					"format": "YYYY-MM-DD",
+					"pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+					"example": "2026-12-01"
+				},
+				"toDate": {
+					"description": "End date.",
+					"format": "YYYY-MM-DD",
+					"pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+					"example": "2026-12-05"
+				},
+				"courtCode": {
+					"description": "Optional 12-digit court code.",
+					"pattern": "^\\d{12}$"
+				},
+				"category": {
+					"description": "Optional publication category, for example Edictos."
+				},
+				"radicado": {
+					"description": "Optional 23-digit radicado. Narrows the court and keeps matching publications.",
+					"pattern": "^\\d{23}$"
+				},
+				"page": {
+					"description": "Optional page number. Default 1."
+				}
+			}
+		},
+		"colombia_api_judicial_audiencias": {
+			"fields": {
+				"radicado": {
+					"description": "23-digit radicado. Digits only.",
+					"pattern": "^\\d{23}$"
+				},
+				"page": {
+					"description": "Optional page number. Default 1."
+				}
+			}
+		},
+		"colombia_api_judicial_audiencias_agenda": {
+			"fields": {
+				"fromDate": {
+					"description": "Start date.",
+					"format": "YYYY-MM-DD",
+					"pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+					"example": "2026-11-01"
+				},
+				"toDate": {
+					"description": "End date.",
+					"format": "YYYY-MM-DD",
+					"pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+					"example": "2026-11-30"
+				},
+				"courtCode": {
+					"description": "12-digit court code.",
+					"pattern": "^\\d{12}$"
+				},
+				"page": {
+					"description": "Optional page number. Default 1."
+				}
+			}
+		},
+		"colombia_api_fiscalia_caso": {
+			"fields": {
+				"registrationNumber": {
+					"description": "Noticia criminal number, 21 or 23 digits.",
+					"pattern": "^\\d{21}$|^\\d{23}$"
+				}
+			}
+		},
+		"colombia_api_tyba_procesos": {
+			"validation": "tyba_process_search",
+			"fields": {
+				"documentType": {
+					"description": "Document type: CC, NIT, CE, TI, PA, RC, PEP, or PPT."
+				},
+				"documentNumber": {
+					"description": "Document number, at most 15 characters.",
+					"maxLength": 15
+				},
+				"page": {
+					"description": "Optional result page. Each page has up to 100 rows. Default 1."
+				},
+				"includeDetail": {
+					"description": "Optional. true also returns parties and actions for radicado on the requested page.",
+					"enum": ["true", "false"]
+				},
+				"radicado": {
+					"description": "23-digit radicado on the requested page. Required when includeDetail is true.",
+					"pattern": "^\\d{23}$"
 				}
 			}
 		},

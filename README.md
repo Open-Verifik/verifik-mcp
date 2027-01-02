@@ -130,7 +130,7 @@ A feature must have both `code` and `url`, and must not be marked `legacy`, to b
 
 ### Narrowing a large tool list
 
-The tool count depends on the account. The server ships **98 built-in tools** (2 meta helpers, 1 Workbench MCP App launcher, 8 curated verification tools, 13 SmartEnroll & HumanID tools, 8 SmartScan & Document Liveness tools, 12 Core Webhooks & Event Catalog tools, 5 Unified Plans & SmartFleet tools, 30 HumanAuthn Sign `sign_*` tools, and 15 model-facing + 4 app-only Reports B2C tools) plus your live account AppFeature catalog (**184** non-legacy proxy endpoints in `data/catalog-snapshot.json`, **282** total). Some MCP clients struggle with large tool lists. Narrow what is registered at startup (or per request on `/mcp` via `?country=`, `?base_category=`, `?codes=`, `?smartcheck_only=1`, `?read_only=1` and `x-verifik-*` headers):
+The tool count depends on the account. The server ships **104 built-in tools** (2 meta helpers, 1 Workbench MCP App launcher, 8 curated verification tools, 13 SmartEnroll & HumanID tools, 8 SmartScan & Document Liveness tools, 12 Core Webhooks & Event Catalog tools, 5 Unified Plans & SmartFleet tools, 30 HumanAuthn Sign `sign_*` tools, 6 court-case monitoring tools, and 15 model-facing + 4 app-only Reports B2C tools) plus your live account AppFeature catalog (**192** non-legacy proxy endpoints in `data/catalog-snapshot.json`, **296** total). Some MCP clients struggle with large tool lists. Narrow what is registered at startup (or per request on `/mcp` via `?country=`, `?base_category=`, `?codes=`, `?smartcheck_only=1`, `?read_only=1` and `x-verifik-*` headers):
 
 ```bash
 # Colombia only
@@ -199,6 +199,7 @@ In addition to the dynamic AppFeature catalog, `@verifik/mcp` ships built-in fir
 | **Core Webhooks & Delivery Logs** (`lib/webhook-tools.js`) | 12 | `verifik_list_webhooks`, `verifik_get_webhook`, `verifik_create_webhook`, `verifik_update_webhook`, `verifik_delete_webhook` (`confirm: true`), `verifik_rotate_webhook_secret` (`confirm: true`), `verifik_test_webhook`, `verifik_list_webhook_events`, `verifik_get_webhook_event`, `verifik_resend_webhook_event`, `verifik_list_webhook_event_types` (offline), `verifik_describe_webhook_event` (offline) |
 | **Unified Plans & SmartFleet** (`lib/fleet-plans-tools.js`) | 5 | `verifik_list_subscription_plans`, `verifik_get_my_subscription`, `verifik_fleet_list_assets`, `verifik_fleet_list_alerts`, `verifik_fleet_list_watch_rules` |
 | **HumanAuthn Sign** (`lib/smartsign-tools.js`) | 30 | `sign_get_account_and_pricing`, `sign_list_registry_catalog`, `sign_list_smart_check_profiles`, `sign_set_sandbox_mode`, `sign_list_envelopes`, `sign_get_envelope`, `sign_get_envelope_audit`, `sign_create_upload_url`, `sign_confirm_upload`, `sign_configure_signers`, `sign_place_fields`, `sign_send_envelope`, `sign_validate_signer_registry`, `sign_get_signer_id_verification`, `sign_review_id_verification`, `sign_generate_background_report`, `sign_list_templates`, `sign_get_template`, `sign_save_template`, `sign_use_template`, `sign_bulk_send_template`, `sign_get_bulk_batch`, `sign_delete_template` (`confirm: true`), `sign_nudge_envelope`, `sign_get_download_url`, `sign_create_signer_link`, `sign_preview_human_id`, `sign_void_envelope` (`confirm: true`), `sign_get_settings`, `sign_update_settings` |
+| **Court-case monitoring** (`lib/court-monitoring-tools.js`) | 6 | `verifik_court_monitoring_list_portfolios`, `verifik_court_monitoring_get_portfolio`, `verifik_court_monitoring_create_portfolio`, `verifik_court_monitoring_add_items`, `verifik_court_monitoring_list_changes`, `verifik_court_monitoring_sweep` |
 
 ### 7. Vehicle Reports (B2C) & MCP App (`lib/reports-tools.js`)
 
@@ -529,7 +530,7 @@ Non-2xx responses are returned as structured JSON (marked with `isError: true`) 
 
 ## Country coverage
 
-The exact tools you see depend on **your Verifik plan and enabled features**. The catalog snapshot lists **184** non-legacy AppFeature endpoints alongside the **98** built-in tools (**282** total). `verifik_get_started` appears only when the token is missing or rejected.
+The exact tools you see depend on **your Verifik plan and enabled features**. The catalog snapshot lists **192** non-legacy AppFeature endpoints alongside the **104** built-in tools (**296** total). `verifik_get_started` appears only when the token is missing or rejected.
 
 See the full generated catalog in [docs/endpoints.md](docs/endpoints.md) — every built-in toolset plus country-by-country AppFeature endpoints with method, path, and price per call.
 
@@ -540,7 +541,7 @@ See the full generated catalog in [docs/endpoints.md](docs/endpoints.md) — eve
 | Brazil | 4 | [docs/endpoints.md#brazil](docs/endpoints.md#brazil) |
 | Canada | 3 | [docs/endpoints.md#canada](docs/endpoints.md#canada) |
 | Chile | 12 | [docs/endpoints.md#chile](docs/endpoints.md#chile) |
-| **Colombia** | **70** | [docs/endpoints.md#colombia](docs/endpoints.md#colombia) |
+| **Colombia** | **78** | [docs/endpoints.md#colombia](docs/endpoints.md#colombia) |
 | Costa Rica | 5 | [docs/endpoints.md#costa-rica](docs/endpoints.md#costa-rica) |
 | Ecuador | 6 | [docs/endpoints.md#ecuador](docs/endpoints.md#ecuador) |
 | El Salvador | 1 | [docs/endpoints.md#el-salvador](docs/endpoints.md#el-salvador) |
@@ -558,7 +559,7 @@ See the full generated catalog in [docs/endpoints.md](docs/endpoints.md) — eve
 | Venezuela | 2 | [docs/endpoints.md#venezuela](docs/endpoints.md#venezuela) |
 | Worldwide | 34 | [docs/endpoints.md#world](docs/endpoints.md#world) |
 
-See [docs/endpoints.md#colombia](docs/endpoints.md#colombia) for all 70 Colombia endpoints and [docs/endpoints.md#world](docs/endpoints.md#world) for all 34 worldwide endpoints.
+See [docs/endpoints.md#colombia](docs/endpoints.md#colombia) for all 78 Colombia endpoints and [docs/endpoints.md#world](docs/endpoints.md#world) for all 34 worldwide endpoints.
 
 Run `verifik_list_catalog` or `verifik_list_services` in your MCP client to see the live list for your token. Filter by country with `VERIFIK_MCP_COUNTRY`, `?country=`, `x-verifik-country`, or the `country` argument on the meta tools.
 
@@ -676,6 +677,8 @@ See [docs/antigravity-plugin.md](docs/antigravity-plugin.md) for the complete lo
 
 ### Unreleased
 
+- Colombia court lookups from the live AppFeature catalog: radicado, process details by radicado, name search, SAMAI, publications, hearings, Fiscalía case, and TYBA. Snapshot fallback, descriptions, and input schemas are updated. `force` stays hidden. `/mcp/lite` picks these checks the same way as other catalog tools.
+- Court-case monitoring tools on `/mcp` for portfolios, cases, change reads, and sweeps. The catalog billing SKU `court_monitoring_case_month` is not exposed as a check.
 - Vehicle Reports (B2C) tools (`reports_*`, 11 model-facing + 4 app-only tools) with automatic SHA-256 PoW preview solver, `createdByChannel: "mcp"` attribution, and interactive MCP App view (`ui://reports/vehicle-report.html`, `npm run build:ui`)
 - Hosted stateless Streamable HTTP at `https://mcp.verifik.co/mcp` (`npm run start:http`), with per-request bearer tokens, `GET /healthz`, and the same tool registry as stdio
 - The server stays up when `VERIFIK_API_TOKEN` is missing or rejected and explains how to fix it (`verifik_get_started`)

@@ -114,6 +114,25 @@ describe("lite endpoint (/mcp/lite)", { concurrency: false }, () => {
 		assert.equal("truncated" in all, false);
 	});
 
+	it("lists and describes the new Colombia court lookups", async () => {
+		const client = await connect();
+		const found = await call(client, "verifik_list_catalog", { query: "radicado", country: "CO" });
+		const codes = found.features.map((feature) => feature.code);
+		assert.ok(codes.includes("colombia_api_judicial_radicado"));
+		assert.ok(codes.includes("colombia_api_judicial_process_details"));
+
+		const feature = await call(client, "verifik_get_feature", { code: "colombia_api_judicial_processes" });
+		assert.equal(feature.inputSchema.required, undefined);
+		assert.match(feature.inputSchema.description, /personType/);
+		assert.equal(feature.inputSchema.properties.force, undefined);
+
+		const monitoring = await call(client, "verifik_run_check", {
+			code: "court_monitoring_case_month",
+			input: {},
+		});
+		assert.equal(monitoring.error.code, "NotFound");
+	});
+
 	it("refuses bad calls before anything reaches Verifik", async () => {
 		const client = await connect();
 		const code = "colombia_api_identity_lookup";

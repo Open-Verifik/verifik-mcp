@@ -83,8 +83,8 @@ describe("catalog snapshot tool generation", () => {
 			countryCounts[country] = (countryCounts[country] || 0) + 1;
 		}
 
-		assert.equal(registry.toolNameToFeature.size, 184);
-		assert.equal(countryCounts.Colombia, 70);
+		assert.equal(registry.toolNameToFeature.size, 192);
+		assert.equal(countryCounts.Colombia, 78);
 		assert.equal(countryCounts.world, 34);
 	});
 
@@ -108,9 +108,9 @@ describe("catalog snapshot tool generation", () => {
 		const allCounts = countByCountry(allRegistry);
 		const scCounts = countByCountry(scRegistry);
 
-		assert.equal(allRegistry.toolNameToFeature.size, 184);
+		assert.equal(allRegistry.toolNameToFeature.size, 192);
 		assert.equal(scRegistry.toolNameToFeature.size, 47);
-		assert.equal(allCounts.Colombia, 70);
+		assert.equal(allCounts.Colombia, 78);
 		assert.equal(scCounts.Colombia, 21);
 	});
 
